@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OneOnly Mic・思路 C：记忆的名词（人、事、时）</title>
-<meta name="claude:search" content="OneOnly Mic 手机 App 思路 C 的可点击示范：依人、事、时分成时间轴、人物、专案、AI 四个分页。人物页列出对话与双向承诺，专案页把跨天的片段串起来。">
+<meta name="claude:search" content="OneOnly Mic 手机 App 思路 C 的可点击示范：依人、事、时分成时间轴、人物、项目、AI 四个分页。人物页列出对话与双向承诺，项目页把跨天的片段串起来。">
 <style>
 :root{
   --pri:#4F6BED; --pri-l:#EEF1FD; --green:#22A06B; --gray:#9AA1AE; --orange:#E8913A; --red:#D94F4F;
@@ -336,10 +336,10 @@ mark{background:#FFE9A8;color:inherit;border-radius:3px;padding:0 1px}
     <h2>思路 C：记忆的名词（人、事、时）</h2>
     <ol>
       <li><b>出发点：</b>人回想一件事，靠的是名词——「跟谁说的」「哪件事」「什么时候」。</li>
-      <li>所以 App 不按功能分，而按三种名词分：<b>时间轴＝时、人物＝人、专案＝事</b>；AI 是横跨三者的问答入口，可用人物／专案／时间圈定范围。</li>
-      <li>每张场景卡上的头像与专案标签都能点，三种物件互相连接：从任何一个名词都走得到另外两个。</li>
-      <li>待办不独立成分页，而是变成「人物页的承诺（双向）」和「专案页的未完成事项」；待确认卡片也放回它所属的人、事、场景里。</li>
-      <li class="risk"><b class="risk">风险：</b>整个结构建立在 Mac 的说话人辨识与主题归群是否准确。声纹认错人、专案分错群，人物页和专案页就会乱，所以「改说话人、合并人物、确认主题」的修正入口必须随处可见。</li>
+      <li>所以 App 不按功能分，而按三种名词分：<b>时间轴＝时、人物＝人、项目＝事</b>；AI 是横跨三者的问答入口，可用人物／项目／时间圈定范围。</li>
+      <li>每张场景卡上的头像与项目标签都能点，三种对象互相连接：从任何一个名词都走得到另外两个。</li>
+      <li>待办不独立成分页，而是变成「人物页的承诺（双向）」和「项目页的未完成事项」；待确认卡片也放回它所属的人、事、场景里。</li>
+      <li class="risk"><b class="risk">风险：</b>整个结构建立在 Mac 的说话人辨识与主题归群是否准确。声纹认错人、项目分错群，人物页和项目页就会乱，所以「改说话人、合并人物、确认主题」的修正入口必须随处可见。</li>
       <li><b>取舍：</b>找人、找事非常快；但想一次看「我今天所有要做的事」需要跨好几页。</li>
     </ol>
     <div class="btns"><button class="btn pri" id="infoClose">知道了</button></div>
@@ -390,7 +390,7 @@ var DEV_STATUS={connected:'已连接',offline:'离线',transferring:'传输中',
 
 var PEOPLE={
   wang:{name:'王先生',ini:'王',color:'#4F6BED',rel:'客户・晨光科技采购',voice:'声纹样本 8 段・已确认',vok:true,
-    facts:[{k:'预算上限',v:'今年采购预算有上限，超过要再签核',s:'s15',i:0},{k:'希望降价 5%',v:'单价希望再降 5%',s:'s2',i:2},{k:'时程',v:'周五（12/26）前要新报价',s:'s2',i:6},{k:'在意的点',v:'公司 IT 担心资料上云；本地 Mac 处理是卖点',s:'s4',i:1},{k:'可接受的条件',v:'有延长保固就愿意考虑',s:'s2',i:4}],
+    facts:[{k:'预算上限',v:'今年采购预算有上限，超过要再签核',s:'s15',i:0},{k:'希望降价 5%',v:'单价希望再降 5%',s:'s2',i:2},{k:'时程',v:'周五（12/26）前要新报价',s:'s2',i:6},{k:'在意的点',v:'公司 IT 担心资料上云；本地 Mac 处理是卖点',s:'s4',i:1},{k:'可接受的条件',v:'有延长保修就愿意考虑',s:'s2',i:4}],
     dups:[{label:'王经理',note:'12/16 来电・声纹相似 86%'}]},
   chen:{name:'陈经理',ini:'陈',color:'#22A06B',rel:'主管',voice:'声纹样本 5 段・已确认',vok:true,
     facts:[{k:'交代',v:'年底前要把晨光的案子收尾',s:'s7',i:0},{k:'待确认',v:'折扣上限要回去确认',s:'s4',i:5}],dups:[]},
@@ -418,11 +418,11 @@ var SCENES=[
   pts:['想到首页可以用时间轴','记得买妈妈的生日礼物'],
   tr:[L('09:12','me','刚刚想到，App 的首页或许可以直接用时间轴。'),L('09:15','me','每一段录音就是时间轴上的一张卡片。'),L('09:22','me','对了，记得买妈妈的生日礼物。'),L('09:30','me','今天十点要跟王先生谈报价，先把数字想好。')]},
  {id:'s2',date:'2026-12-23',start:'10:00',end:'11:05',title:'和王先生的报价会议',dev:['r7'],status:'done',people:['wang'],proj:['quote'],flags:[2,6],
-  pts:['王先生希望单价降 5%，周五前要新报价','决定先给 3% 加延长保固'],
-  tr:[L('10:02','wang','今天主要想谈一下新的报价。'),L('10:03','me','好的，上次的方案您觉得哪里需要调整？'),L('10:05','wang','单价的部分，我们希望可以再降 5%。'),L('10:06','me','5% 有点困难，我们内部要再评估。'),L('10:12','wang','如果有延长保固，我们也可以考虑。'),L('10:15','me','那我们先以 3% 加延长保固来规划看看。'),L('10:24','wang','可以，周五前给我新的报价可以吗？'),L('10:25','me','没问题，周五前寄给您。')]},
+  pts:['王先生希望单价降 5%，周五前要新报价','决定先给 3% 加延长保修'],
+  tr:[L('10:02','wang','今天主要想谈一下新的报价。'),L('10:03','me','好的，上次的方案您觉得哪里需要调整？'),L('10:05','wang','单价的部分，我们希望可以再降 5%。'),L('10:06','me','5% 有点困难，我们内部要再评估。'),L('10:12','wang','如果有延长保修，我们也可以考虑。'),L('10:15','me','那我们先以 3% 加延长保修来规划看看。'),L('10:24','wang','可以，周五前给我新的报价可以吗？'),L('10:25','me','没问题，周五前寄给您。')]},
  {id:'s3',date:'2026-12-23',start:'11:30',end:'12:00',title:'和林小姐讨论 App 首页',dev:['bean'],status:'done',people:['lin'],proj:['app'],
   pts:['林小姐建议设备状态改成右上角小点','时间轴左侧加窄条'],
-  tr:[L('11:32','lin','设备状态放那么大一块，太占首页的位置了。'),L('11:35','me','那妳觉得放哪里比较好？'),L('11:36','lin','右上角放几个小点就好，点开再看细节。'),L('11:41','me','时间轴左边可以加一条窄条，看哪台设备录了。'),L('11:44','lin','好，窄条大概 25 像素就够了。'),L('11:52','me','等一下我把首页截图传给妳。')]},
+  tr:[L('11:32','lin','设备状态放那么大一块，太占首页的位置了。'),L('11:35','me','那你觉得放哪里比较好？'),L('11:36','lin','右上角放几个小点就好，点开再看细节。'),L('11:41','me','时间轴左边可以加一条窄条，看哪台设备录了。'),L('11:44','lin','好，窄条大概 25 像素就够了。'),L('11:52','me','等一下我把首页截图传给你。')]},
  {id:'s4',date:'2026-12-23',start:'14:00',end:'15:10',title:'晨光科技技术说明',dev:['r7','bean'],status:'done',people:['wang','chen'],proj:['quote'],
   pts:['对方 IT 担心资料上云','强调全部在本地 Mac 处理是卖点'],
   tr:[L('14:03','chen','今天主要跟贵公司 IT 说明整体架构。'),L('14:10','wang','我们 IT 比较担心资料会不会上云。'),L('14:12','me','全部在本地的 Mac 处理，不会上传到云端。'),L('14:20','wang','这点很重要，是我们会考虑的原因。'),L('14:35','chen','接下来示范实际的录音流程。'),L('14:48','chen','折扣上限我回去确认后再跟你说。')]},
@@ -433,7 +433,7 @@ var SCENES=[
   tr:[L('09:32','chen','晨光的案子，年底前要收尾。'),L('09:40','me','了解，报价这周会再更新一次。'),L('09:51','chen','明年 Q1 的目标我们下次再细谈。')]},
  {id:'s9',date:'2026-12-22',start:'20:10',end:'20:30',title:'和妈妈通话',dev:['phone'],status:'done',people:['mom'],proj:['gift'],
   pts:['妈妈说下周要回诊','提到想要一条新围巾'],
-  tr:[L('20:12','mom','我下周要回医院复诊。'),L('20:15','me','要不要我陪妳去？'),L('20:21','mom','天气冷了，想买一条新的围巾。'),L('20:27','me','好，那妳早点休息。')]},
+  tr:[L('20:12','mom','我下周要回医院复诊。'),L('20:15','me','要不要我陪你去？'),L('20:21','mom','天气冷了，想买一条新的围巾。'),L('20:27','me','好，那你早点休息。')]},
  {id:'s8',date:'2026-12-22',start:'21:00',end:'21:15',title:'读书笔记口述',dev:['phone'],status:'done',people:[],proj:[],
   pts:['《原子习惯》第 3 章：习惯堆叠']},
  {id:'s10',date:'2026-12-19',start:'09:30',end:'10:00',title:'晨光案内部准备会',dev:['r7'],status:'done',people:['chen'],proj:['quote'],pts:['整理王先生的需求清单','先准备两种报价方案']},
@@ -457,7 +457,7 @@ var UPCOMING=[
 ];
 var TODOS=[
   {id:'t1',text:'周五前寄新报价给王先生',s:'s2',i:6,dir:'mine',person:'wang',proj:'quote',due:'12/26 周五'},
-  {id:'t2',text:'准备延长保固条款',s:'s2',i:5,dir:'mine',person:'wang',proj:'quote'},
+  {id:'t2',text:'准备延长保修条款',s:'s2',i:5,dir:'mine',person:'wang',proj:'quote'},
   {id:'t3',text:'陈经理要确认折扣上限',s:'s4',i:5,dir:'theirs',person:'chen',proj:'quote'},
   {id:'t7',text:'王先生会提供明年预估采购量',s:'s15',i:4,dir:'theirs',person:'wang',proj:'quote'},
   {id:'t4',text:'买妈妈的生日礼物',s:'s1',i:2,dir:'self',person:'mom',proj:'gift'},
@@ -465,14 +465,14 @@ var TODOS=[
   {id:'t6',text:'查一下聚餐餐厅',s:'s12',i:0,dir:'self',person:'zhe',proj:'party',suggested:true,low:true}
 ];
 var DECISIONS=[
-  {id:'d1',text:'报价先给 3% 加延长保固',s:'s2',i:5,proj:'quote',person:'wang',confirmed:false},
+  {id:'d1',text:'报价先给 3% 加延长保修',s:'s2',i:5,proj:'quote',person:'wang',confirmed:false},
   {id:'d2',text:'首页改成时间轴，设备状态用右上角小点',s:'s3',i:2,proj:'app',person:'lin',confirmed:true},
   {id:'d3',text:'年末聚餐订在 12/23 18:30',s:'s12',i:0,proj:'party',person:'zhe',confirmed:true}
 ];
 var CONFIRMS={
   spk:{q:'10:24 这段声音是王先生吗？',why:'声纹相似度 72%，比平常低',s:'s2',i:6,ans:null},
   term:{q:'是「晨光科技」还是「辰光科技」？',why:'逐字稿两种写法都出现过',ans:null},
-  dec:{q:'记住这个决定：报价先给 3% 加延长保固？',why:'来自 12/23 10:15 报价会议',s:'s2',i:5,ans:null},
+  dec:{q:'记住这个决定：报价先给 3% 加延长保修？',why:'来自 12/23 10:15 报价会议',s:'s2',i:5,ans:null},
   split:{q:'14:00 和 14:35 这两段是同一场说明会吗？',why:'中间有 4 分钟静音，两台设备同时在录',s:'s4',i:4,ans:null}
 };
 
@@ -554,7 +554,7 @@ function render(fresh){
   renderSheet();
 }
 function renderTabbar(){
-  var cur=S.stack[0].tab,t=[['time','时间轴',I.t_time],['people','人物',I.t_people],['proj','专案',I.t_proj],['ai','AI',I.t_ai]];
+  var cur=S.stack[0].tab,t=[['time','时间轴',I.t_time],['people','人物',I.t_people],['proj','项目',I.t_proj],['ai','AI',I.t_ai]];
   return '<div class="tabbar">'+t.map(function(x){return '<button class="tab'+(cur===x[0]?' on':'')+'" data-act="tab" data-id="'+x[0]+'">'+x[2]+'<span>'+x[1]+'</span></button>';}).join('')+'</div>';
 }
 function devCap(){
@@ -696,9 +696,9 @@ function confCard(k){
   return '<div class="conf"><div class="q">'+I.q+'<span>'+esc(c.q)+'</span></div><div class="w">'+esc(c.why)+'</div><div class="btns">'+b+'</div></div>';
 }
 
-/* ----- 专案 (事) ----- */
+/* ----- 项目 (事) ----- */
 function renderProjects(){
-  var h='<div class="hdr"><h1>专案</h1><div class="muted">Mac 把散在不同天、不同人的对话，归到同一件事底下</div></div><div class="content">';
+  var h='<div class="hdr"><h1>项目</h1><div class="muted">Mac 把散在不同天、不同人的对话，归到同一件事底下</div></div><div class="content">';
   var keys=PROJ_ORDER.slice();
   if(!PROJ.gift.suggested&&keys.indexOf('gift')<0)keys.push('gift');
   var arr=keys.map(function(k){var l=scenesOfProj(k);return {k:k,l:l,last:l[0]?l[0].date+' '+l[0].start:''};}).sort(function(a,b){return a.last<b.last?1:-1;});
@@ -712,8 +712,8 @@ function renderProjects(){
   }).join('');
   if(PROJ.gift.suggested&&!PROJ.gift.dismissed){
     var gl=scenesOfProj('gift');
-    h+='<div class="grp">AI 发现的新主题（未确认）</div><div class="blk"><div class="conf"><div class="q">'+I.q+'<span>把这 '+gl.length+' 段对话归成新专案「妈妈的生日礼物」？</span></div><div class="w">'+gl.map(function(s){return dayL(s.date)+' '+s.start+' '+s.title;}).join('・')+'</div>'+
-      '<div class="btns"><button class="btn sm pri" data-act="newproj" data-v="yes">建立专案</button><button class="btn sm ghost" data-act="newproj" data-v="no">不用</button></div></div></div>';
+    h+='<div class="grp">AI 发现的新主题（未确认）</div><div class="blk"><div class="conf"><div class="q">'+I.q+'<span>把这 '+gl.length+' 段对话归成新项目「妈妈的生日礼物」？</span></div><div class="w">'+gl.map(function(s){return dayL(s.date)+' '+s.start+' '+s.title;}).join('・')+'</div>'+
+      '<div class="btns"><button class="btn sm pri" data-act="newproj" data-v="yes">建立项目</button><button class="btn sm ghost" data-act="newproj" data-v="no">不用</button></div></div></div>';
   }
   return h+'<div style="height:20px"></div></div>';
 }
@@ -760,7 +760,7 @@ function renderScene(p){
   h+='<div class="shead"><div class="t">'+esc(s.title)+'</div><div class="m"><span>'+shortD(s.date)+' '+s.start+'–'+s.end+'</span>'+devChips(s)+(s.status!=='done'?'<span class="pill '+(s.status==='processing'?'gray':'orange')+'">'+statusL(s.status)+'</span>':'')+'</div>'+
      '<div class="links-row">'+s.people.map(function(k){return '<span class="pchipi" data-act="person" data-id="'+k+'">'+av(k)+esc(PEOPLE[k].name)+'</span>';}).join('')+s.proj.filter(function(k){return !PROJ[k].suggested;}).map(ptag).join('')+'</div></div>';
   if(s.status!=='done'){
-    if(s.status==='processing')h+='<div class="blk"><div class="fact"><div class="k">Mac 处理伫列</div><div class="v">处理中：转写、切场景、说话人辨识</div><div class="bar ind"><i></i></div><div class="muted" style="margin-top:8px">完成后会自动出现摘要、逐字稿、人物与专案标签</div></div><div class="card skel" style="cursor:default"><div class="sk" style="width:90%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div></div></div>';
+    if(s.status==='processing')h+='<div class="blk"><div class="fact"><div class="k">Mac 处理队列</div><div class="v">处理中：转写、切场景、说话人辨识</div><div class="bar ind"><i></i></div><div class="muted" style="margin-top:8px">完成后会自动出现摘要、逐字稿、人物与项目标签</div></div><div class="card skel" style="cursor:default"><div class="sk" style="width:90%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div></div></div>';
     else h+='<div class="blk"><div class="fact"><div class="k">尚未传到 Mac</div><div class="v">文件还在手表上。手表目前离线、电量 18%（上次同步 11:02）。</div><div class="muted" style="margin-top:6px">充电并靠近手机后会自动传输，再由 Mac 转写。</div></div><button class="btn full ghost" data-act="devpanel">查看设备状态</button></div>';
     return h+'</div>';
   }
@@ -783,7 +783,7 @@ function renderScene(p){
   }else if(S.sceneTab==='待办'){
     var ts=TODOS.filter(function(t){return t.s===s.id&&!t.dismissed;});
     h+='<div class="blk">'+(ts.length?ts.map(function(t){return t.suggested?sugRow(t):todoRow(t);}).join(''):'<div class="empty" style="padding:30px">这场对话没有抽出待办</div>')+
-      '<div class="muted" style="margin-top:6px">待办也会出现在对应的人物页（承诺）和专案页。</div></div>';
+      '<div class="muted" style="margin-top:6px">待办也会出现在对应的人物页（承诺）和项目页。</div></div>';
   }else{
     var cnt={};s.tr.forEach(function(l){cnt[l.sp]=(cnt[l.sp]||0)+1;});
     h+='<div class="blk">';
@@ -830,7 +830,7 @@ function renderAI(){
   var h='<div class="hdr"><div class="ai-top"><h1>问 AI</h1><div class="sw'+(a.offline?' on':'')+'" data-act="offline"><span>模拟 Mac 离线</span><span class="tg"></span></div></div>'+
     '<div class="macline"><span class="dot '+(a.offline?'offline':'connected')+'"></span>'+(a.offline?'Mac 离线：问题会排队，关键字搜寻仍可用（手机本机索引）':'问题送到家中 Mac mini 检索后回答')+'</div></div><div class="content"><div class="msgs">';
   if(!a.msgs.length){
-    h+='<div class="muted" style="margin:6px 2px 10px">可以用下面的「人物／专案／时间」圈范围，再问问题。试试看：</div>';
+    h+='<div class="muted" style="margin:6px 2px 10px">可以用下面的「人物／项目／时间」圈范围，再问问题。试试看：</div>';
     ['上周我答应了谁什么？','12 月和王先生谈过哪些报价？','林小姐对首页提了什么建议？','晨光的 IT 担心什么？'].forEach(function(q){h+='<button class="exq" data-act="aiex" data-v="'+esc(q)+'">'+esc(q)+'</button>';});
     h+='<div class="muted" style="margin:14px 2px">在输入框打字时，下方会即时列出逐字稿中的关键字结果（不必等 Mac）。</div>';
   }
@@ -838,7 +838,7 @@ function renderAI(){
     if(m.role==='u'){h+='<div class="bub u">'+esc(m.text)+(m.scopeL?'<div class="sc">范围：'+esc(m.scopeL)+'</div>':'')+'</div>';return;}
     h+='<div class="bub a"><div class="who">'+I.mac.replace('<svg','<svg width="13" height="13"')+'家中 Mac mini'+(m.state==='waiting'?'<span class="pill orange">等待 Mac</span>':'')+'</div>';
     if(m.state==='thinking')h+='<span class="typing"><i></i><i></i><i></i></span> <span class="muted">已送到 Mac，检索中…</span>';
-    else if(m.state==='waiting')h+='<span class="muted">Mac 目前离线。问题已排入伫列，Mac 上线后会自动回答。</span>';
+    else if(m.state==='waiting')h+='<span class="muted">Mac 目前离线。问题已排入队列，Mac 上线后会自动回答。</span>';
     else{
       h+=esc(m.ans.text);
       if(m.ans.list)h+='<ul>'+m.ans.list.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
@@ -850,7 +850,7 @@ function renderAI(){
   h+='<div class="kw" id="kw" style="display:none"></div>';
   var sc=a.scope;
   h+='<div class="composer"><div class="scopes">'+
-    scopeChip('person','人物',sc.person?PEOPLE[sc.person].name:null)+scopeChip('proj','专案',sc.proj?PROJ[sc.proj].name:null)+scopeChip('time','时间',sc.time)+
+    scopeChip('person','人物',sc.person?PEOPLE[sc.person].name:null)+scopeChip('proj','项目',sc.proj?PROJ[sc.proj].name:null)+scopeChip('time','时间',sc.time)+
     (a.msgs.length?'<button class="chip" data-act="aiclear">清除对话</button>':'')+'</div>'+
     '<div class="inrow"><input id="aiInput" placeholder="问一件事，或搜寻原话…" value="'+esc(a.input)+'" autocomplete="off"><button class="send" data-act="aisend" aria-label="送出">'+I.send+'</button></div></div>';
   return h;
@@ -885,8 +885,8 @@ function aiSend(q){
 function resolveLater(m){setTimeout(function(){m.state='done';m.ans=answer(m.q,m.scope);if(top().type==='tab'&&top().tab==='ai')render();},1300);}
 function idx(sid,t){var s=scene(sid);for(var i=0;i<s.tr.length;i++)if(s.tr[i].t===t)return i;return 0;}
 function answer(q,sc){
-  if(/答应/.test(q))return {text:'你答应王先生周五前寄新报价，并准备延长保固条款。',cites:[{s:'s2',i:idx('s2','10:25')},{s:'s2',i:idx('s2','10:15')}]};
-  if(/报价/.test(q)&&(/王/.test(q)||sc.person==='wang'||sc.proj==='quote'))return {text:'12 月和王先生谈过两次报价：',list:['12/18 第一次会议：王先生提到预算上限，要求下周提供报价。','12/23 报价会议：王先生希望单价降 5%；你们先以 3% 加延长保固规划，周五前寄新报价。'],cites:[{s:'s15',i:idx('s15','10:20')},{s:'s2',i:idx('s2','10:05')}]};
+  if(/答应/.test(q))return {text:'你答应王先生周五前寄新报价，并准备延长保修条款。',cites:[{s:'s2',i:idx('s2','10:25')},{s:'s2',i:idx('s2','10:15')}]};
+  if(/报价/.test(q)&&(/王/.test(q)||sc.person==='wang'||sc.proj==='quote'))return {text:'12 月和王先生谈过两次报价：',list:['12/18 第一次会议：王先生提到预算上限，要求下周提供报价。','12/23 报价会议：王先生希望单价降 5%；你们先以 3% 加延长保修规划，周五前寄新报价。'],cites:[{s:'s15',i:idx('s15','10:20')},{s:'s2',i:idx('s2','10:05')}]};
   if(/林小姐|首页/.test(q)||sc.person==='lin')return {text:'林小姐在 12/23 11:30 建议把设备状态改成右上角的小点，时间轴左边加一条约 25 像素的窄条。',cites:[{s:'s3',i:idx('s3','11:36')},{s:'s3',i:idx('s3','11:44')}]};
   if(/云|IT|资安/.test(q))return {text:'晨光科技的 IT 担心资料会上云；你强调全部在本地 Mac 处理，王先生说这是他们会考虑的原因。',cites:[{s:'s4',i:idx('s4','14:10')},{s:'s4',i:idx('s4','14:20')}]};
   if(/妈妈|礼物|生日/.test(q))return {text:'妈妈 12/22 通话时提到想要一条新围巾；你 12/23 早上也提醒自己要买生日礼物。',cites:[{s:'s9',i:idx('s9','20:21')},{s:'s1',i:idx('s1','09:22')}]};
@@ -908,7 +908,7 @@ function renderSheet(){
         return '<div class="drow"><span class="dot '+d.status+'" style="width:10px;height:10px"></span><span style="width:4px;height:26px;border-radius:2px;background:'+d.color+'"></span><div style="flex:1;min-width:0"><div class="dname">'+d.name+' <span class="pill '+(d.status==='connected'?'green':d.status==='transferring'?'orange':d.status==='attention'?'red':'gray')+'">'+(k==='watch'?'离线・需要处理':DEV_STATUS[d.status])+'</span></div>'+
           '<div class="dmeta">'+(d.battery!=null?'电量 '+d.battery+'%・':'本机・')+'待传 '+d.pending+(d.pending?' 个档':'')+'・上次同步 '+d.last+'</div>'+(d.note?'<div class="dmeta" style="color:var(--red)">'+d.note+'</div>':'')+'</div><div>'+right+'</div></div>';
       }).join('')+
-      '<h4>Mac 处理伫列</h4>'+
+      '<h4>Mac 处理队列</h4>'+
       '<div class="drow"><span class="pill blue">处理中</span><div style="flex:1"><div class="dname" style="font-size:14px">15:20–16:05 产品周会</div><div class="bar ind"><i></i></div></div></div>'+
       '<div class="drow"><span class="pill gray">排队中</span><div style="flex:1"><div class="dname" style="font-size:14px">16:10–16:30 随口备忘</div><div class="dmeta">文件在手表上，等传输完成</div></div></div>'+
       '<div class="drow"><span class="pill green">失败 0</span><div class="dmeta" style="flex:1">没有失败的文件</div></div>'+
@@ -937,12 +937,12 @@ function renderSheet(){
       '<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn pri" data-act="edsave">存储并同步到 Mac</button></div></div></div>';
   }else if(sh.type==='smenu'){
     h='<div class="ov bottom" data-act="ovclose"><div class="sheet" data-stop="1"><div class="grab"></div>'+
-      '<div class="mitem" data-act="srename">'+I.edit+'改场景（标题、专案、切分）</div><div class="mitem" data-act="sexport">'+I.exp+'汇出</div><div class="mitem" data-act="sshare">'+I.share+'分享</div>'+
+      '<div class="mitem" data-act="srename">'+I.edit+'改场景（标题、项目、切分）</div><div class="mitem" data-act="sexport">'+I.exp+'汇出</div><div class="mitem" data-act="sshare">'+I.share+'分享</div>'+
       '<div class="btns"><button class="btn full" data-act="close">取消</button></div></div></div>';
   }else if(sh.type==='srename'){
     var sc2=scene(sh.sid);
     h='<div class="ov bottom" data-act="ovclose"><div class="sheet" data-stop="1"><div class="grab"></div><h3>改场景</h3><div class="muted" style="margin-bottom:6px">标题</div><input class="field" id="snTitle" value="'+esc(sc2.title)+'">'+
-      '<div class="muted" style="margin:12px 0 6px">属于哪些专案</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+PROJ_ORDER.concat(PROJ.gift.suggested?[]:['gift']).map(function(k){return '<button class="chip'+(sh.proj.indexOf(k)>=0?' on':'')+'" data-act="sntog" data-id="'+k+'">'+esc(PROJ[k].name)+'</button>';}).join('')+'</div>'+
+      '<div class="muted" style="margin:12px 0 6px">属于哪些项目</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+PROJ_ORDER.concat(PROJ.gift.suggested?[]:['gift']).map(function(k){return '<button class="chip'+(sh.proj.indexOf(k)>=0?' on':'')+'" data-act="sntog" data-id="'+k+'">'+esc(PROJ[k].name)+'</button>';}).join('')+'</div>'+
       '<div class="btns"><button class="btn sm ghost" data-act="toast" data-v="已请 Mac 和前一段场景合并">和前一段合并</button><button class="btn sm ghost" data-act="toast" data-v="已在目前播放位置切开，Mac 会重新产生摘要">从播放位置切开</button></div>'+
       '<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn pri" data-act="snsave">存储</button></div></div></div>';
   }else if(sh.type==='share'){
@@ -968,7 +968,7 @@ function renderSheet(){
     if(sh.k==='person')items=Object.keys(PEOPLE).map(function(k){return '<div class="mitem" data-act="scopepick" data-v="'+k+'"><span class="av" style="background:'+PEOPLE[k].color+';border:0">'+PEOPLE[k].ini+'</span>'+esc(PEOPLE[k].name)+'</div>';}).join('');
     if(sh.k==='proj')items=PROJ_ORDER.concat(PROJ.gift.suggested?[]:['gift']).map(function(k){return '<div class="mitem" data-act="scopepick" data-v="'+k+'"><span style="width:8px;height:20px;border-radius:4px;background:'+PROJ[k].color+'"></span>'+esc(PROJ[k].name)+'</div>';}).join('');
     if(sh.k==='time')items=['今天','昨天','本周','上周','12 月'].map(function(t){return '<div class="mitem" data-act="scopepick" data-v="'+t+'">'+t+'</div>';}).join('');
-    h='<div class="ov bottom" data-act="ovclose"><div class="sheet" data-stop="1"><div class="grab"></div><h3>限定'+({person:'人物',proj:'专案',time:'时间'})[sh.k]+'</h3>'+items+'</div></div>';
+    h='<div class="ov bottom" data-act="ovclose"><div class="sheet" data-stop="1"><div class="grab"></div><h3>限定'+({person:'人物',proj:'项目',time:'时间'})[sh.k]+'</h3>'+items+'</div></div>';
   }
   layer.innerHTML=h;
 }
@@ -1066,7 +1066,7 @@ phone.addEventListener('click',function(e){
       var c=CONFIRMS[id];c.ans=v;
       if(id==='spk')toast(v==='yes'?'已确认是王先生，声纹样本 +1':'已标记不是王先生，可在说话人分页改成其他人');
       if(id==='term')toast('已记住「'+v+'」，之后的转写都会用这个写法');
-      if(id==='dec'){if(v==='yes'){DECISIONS[0].confirmed=true;toast('已记住这个决定，会出现在专案页');}else toast('好的，不列为决定');}
+      if(id==='dec'){if(v==='yes'){DECISIONS[0].confirmed=true;toast('已记住这个决定，会出现在项目页');}else toast('好的，不列为决定');}
       if(id==='split')toast(v==='yes'?'已合并为同一场说明会':'已分成两场，Mac 会重新产生摘要');
       render();break;
     case 'voiceok':PEOPLE[id].vok=true;PEOPLE[id].voice=PEOPLE[id].voice.replace('待确认','已确认');render();toast('声纹已确认');break;
@@ -1091,7 +1091,7 @@ phone.addEventListener('click',function(e){
     case 'sexport':closeSheet();toast('已汇出 Markdown（摘要＋逐字稿）到「文件」');break;
     case 'sshare':openSheet({type:'share'});break;
     case 'toast':closeSheet();toast(v);break;
-    case 'newproj':if(v==='yes'){PROJ.gift.suggested=false;PROJ_ORDER.push('gift');toast('已建立专案「妈妈的生日礼物」');}else{PROJ.gift.dismissed=true;toast('好的，不建立');}render();break;
+    case 'newproj':if(v==='yes'){PROJ.gift.suggested=false;PROJ_ORDER.push('gift');toast('已建立项目「妈妈的生日礼物」');}else{PROJ.gift.dismissed=true;toast('好的，不建立');}render();break;
     case 'offline':
       S.ai.offline=!S.ai.offline;
       if(!S.ai.offline){S.ai.msgs.forEach(function(m){if(m.state==='waiting'){m.state='thinking';resolveLater(m);}});toast('Mac 已上线，排队中的问题开始回答');}

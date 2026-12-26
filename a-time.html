@@ -353,7 +353,7 @@ mark{background:#FFE7A8;color:inherit;border-radius:2px;padding:0 1px}
   <a href="a-time.html" class="cur">A 时间方向</a>
   <a href="f-confirm.html">F 确认优先</a>
   <a href="b-jobs.html">B 任务导向</a>
-  <a href="c-objects.html">C 物件导向</a>
+  <a href="c-objects.html">C 对象导向</a>
   <a href="d-frequency.html">D 使用频率</a>
   <a href="e-interaction.html">E 互动方式</a>
 </nav>
@@ -363,10 +363,10 @@ mark{background:#FFE7A8;color:inherit;border-radius:2px;padding:0 1px}
     <h2>思路 A：时间方向（M 的版本）</h2>
     <ol>
       <li>出发点：每一段录音都发生在某个时刻，所以「时间」是最自然的主轴。</li>
-      <li>分页照时间方向排：<b>时间轴</b>＝过去发生了什么；<b>任务</b>＝未来要做什么；<b>AI</b>＝现在想知道什么；<b>记忆</b>＝跨时间留下来的人、专案、决定。</li>
+      <li>分页照时间方向排：<b>时间轴</b>＝过去发生了什么；<b>任务</b>＝未来要做什么；<b>AI</b>＝现在想知道什么；<b>记忆</b>＝跨时间留下来的人、项目、决定。</li>
       <li>首页就是时间轴，可切「日／周／月」缩放；左侧 25px 窄条一眼看出哪台设备在何时录、处理到哪一步。</li>
       <li>设备不再占一页，收成右上角的小圆点；行程快到时，时间轴顶端先出现「准备卡」（过去谈过什么、谁答应了什么）。</li>
-      <li>可选的「待确认列」：把 AI 不确定的事收成一条细列，不打断时间轴（预设关闭，可在首页开启比较）。</li>
+      <li>可选的「待确认列」：把 AI 不确定的事收成一条细列，不打断时间轴（默认关闭，可在首页开启比较）。</li>
     </ol>
     <div class="ib"><button data-a="infoclose">知道了</button></div>
   </div>
@@ -392,7 +392,7 @@ const PEOPLE={
     facts:[{x:'晨光科技的采购窗口',c:true},{x:'今年有预算上限，对单价敏感',c:false},{x:'很在意资料不上云',c:false}],
     theirs:[{x:'收到周五版本的报价后回复',sc:'s4',li:5,c:false}]},
   lin:{name:'林小姐',role:'同事・设计',c:true,color:'#8E6BE8',voice:22,voiceC:true,
-    facts:[{x:'负责 OneOnly Mic App 介面设计',c:true},{x:'偏好简洁、页面少的设计',c:false}],theirs:[]},
+    facts:[{x:'负责 OneOnly Mic App 界面设计',c:true},{x:'偏好简洁、页面少的设计',c:false}],theirs:[]},
   chen:{name:'陈经理',role:'主管',c:true,color:'#1FA5A0',voice:31,voiceC:true,
     facts:[{x:'决定报价的折扣上限',c:true},{x:'一月前要看到 App 改版时程',c:true}],theirs:[]},
   azhe:{name:'阿哲',role:'朋友',c:false,color:'#E8913A',voice:3,voiceC:false,
@@ -412,8 +412,8 @@ const SCLIST=[
   points:['想到首页可以用时间轴','记得买妈妈的生日礼物'],sum:'通勤时的口述备忘：首页的新想法（直接用时间轴），以及提醒自己买妈妈的生日礼物。',
   tr:[L('09:12','我','刚刚想到，首页也许可以直接用时间轴，一天发生什么一眼就看到。'),L('09:20','我','还有，记得买妈妈的生日礼物，这周末前要买好。'),L('09:31','我','围巾或是保温杯，再想一下。')]},
  {id:'s2',date:'2026-12-23',start:'10:00',end:'11:05',title:'和王先生的报价会议',short:'报价会议',type:'会议',dev:['r7'],st:'done',people:['王先生','我'],project:'quote',
-  points:['王先生希望单价降 5%，周五前要新报价','决定先给 3% 加延长保固'],sum:'王先生希望单价再降 5%。你表示 5% 有困难，提出先以 3% 加延长保固规划；王先生同意，要求周五前收到新报价。',
-  tr:[L('10:02','王先生','今天主要想谈一下新的报价。'),L('10:03','我','好的，上次的方案您觉得哪里需要调整？'),L('10:05','王先生','单价的部分，我们希望可以再降 5%。',1),L('10:06','我','5% 有点困难，我们内部要再评估。'),L('10:12','王先生','如果有延长保固，我们也可以考虑。'),L('10:15','我','那我们先以 3% 加延长保固来规划看看。'),L('10:24','王先生','可以，周五前给我新的报价可以吗？',1),L('10:25','我','没问题，周五前寄给您。')]},
+  points:['王先生希望单价降 5%，周五前要新报价','决定先给 3% 加延长保修'],sum:'王先生希望单价再降 5%。你表示 5% 有困难，提出先以 3% 加延长保修规划；王先生同意，要求周五前收到新报价。',
+  tr:[L('10:02','王先生','今天主要想谈一下新的报价。'),L('10:03','我','好的，上次的方案您觉得哪里需要调整？'),L('10:05','王先生','单价的部分，我们希望可以再降 5%。',1),L('10:06','我','5% 有点困难，我们内部要再评估。'),L('10:12','王先生','如果有延长保修，我们也可以考虑。'),L('10:15','我','那我们先以 3% 加延长保修来规划看看。'),L('10:24','王先生','可以，周五前给我新的报价可以吗？',1),L('10:25','我','没问题，周五前寄给您。')]},
  {id:'s3',date:'2026-12-23',start:'11:30',end:'12:00',title:'和林小姐讨论 App 首页',short:'App 首页讨论',type:'讨论',dev:['bean'],st:'done',people:['林小姐','我'],project:'app',
   points:['林小姐建议设备状态改成右上角小点','时间轴左侧加窄条'],sum:'林小姐建议设备状态不必占一页，改成右上角小点；时间轴左侧加窄条，看哪台设备在录、转写完没有。',
   tr:[L('11:32','林小姐','设备状态放一整页有点浪费，改成右上角几个小点就好。'),L('11:36','我','点开再看详细，对吧？'),L('11:38','林小姐','对，然后时间轴左边加一条窄条，看哪台设备在录。'),L('11:45','我','好，我把首页截图传给你看看。'),L('11:52','林小姐','转写完的跟还没完的，也可以用样式区分。')]},
@@ -466,7 +466,7 @@ Object.keys(COUNTS).forEach(d=>{const n=COUNTS[d];for(let i=0;i<n;i++){const p=P
 
 let TASKS=[
  {id:'t1',title:'周五前寄新报价给王先生',kind:'mine',who:'王先生',group:'week',due:'12/25（五）',src:['s2',6],quote:'周五前给我新的报价可以吗？',done:false,c:true},
- {id:'t2',title:'准备延长保固条款',kind:'mine',who:'王先生',group:'today',due:'明天电话前',src:['s2',5],quote:'那我们先以 3% 加延长保固来规划看看。',done:false,c:true},
+ {id:'t2',title:'准备延长保修条款',kind:'mine',who:'王先生',group:'today',due:'明天电话前',src:['s2',5],quote:'那我们先以 3% 加延长保修来规划看看。',done:false,c:true},
  {id:'t3',title:'陈经理要确认折扣上限',kind:'theirs',who:'陈经理',group:'week',due:'12/24',src:['s4',4],quote:'折扣上限我回去确认一下，明天跟你说。',done:false,c:true},
  {id:'t4',title:'买妈妈的生日礼物',kind:'self',who:'妈妈',group:'today',due:'周末前',src:['s1',1],quote:'记得买妈妈的生日礼物，这周末前要买好。',done:false,c:true},
  {id:'t5',title:'App 改版时程交给陈经理',kind:'mine',who:'陈经理',group:'later',due:'一月前',src:['p1',0],quote:'App 改版的时程，一月前让我看到。',done:false,c:true},
@@ -475,7 +475,7 @@ let TASKS=[
  {id:'g2',title:'查一下聚餐餐厅',kind:'self',who:'阿哲',group:'sugg',conf:'低',src:['q5',1],quote:'想去吃烧肉，你查一下有没有位子。',done:false}
 ];
 const DEC=[
- {id:'d1',x:'报价先给 3% 加延长保固',sc:'s2',li:5,c:false,proj:'quote'},
+ {id:'d1',x:'报价先给 3% 加延长保修',sc:'s2',li:5,c:false,proj:'quote'},
  {id:'d2',x:'首页改成时间轴，设备状态用右上角小点',sc:'s3',li:0,c:true,proj:'app'},
  {id:'d3',x:'第一版报价照标准价，不先给折扣',sc:'q4',li:0,c:true,proj:'quote'}
 ];
@@ -490,8 +490,8 @@ const EVENTS=[
   brief:'12/19 阿哲说聚餐由他来约，林小姐也会来；想吃烧肉。今天 11:30 你和林小姐刚谈完 App 首页。',
   open:[['未确认','查一下聚餐餐厅（AI 建议）']],links:[['scene','q5',1,'看原句'],['person','azhe',null,'阿哲'],['person','lin',null,'林小姐']]},
  {id:'e2',date:'2026-12-24',time:'10:00',when:'明天 10:00',title:'和王先生电话确认报价',who:'王先生',
-  brief:'12/18 王先生提到预算上限；今天上午希望单价降 5%，你提出 3% 加延长保固；下午对方 IT 关心资料不上云。',
-  open:[['你答应','周五前寄新报价、准备延长保固条款'],['陈经理答应','确认折扣上限（未完成）']],links:[['person','wang',null,'王先生'],['scene','s2',5,'看 3% 那句'],['scene','s4',3,'报价单要写清楚']]}
+  brief:'12/18 王先生提到预算上限；今天上午希望单价降 5%，你提出 3% 加延长保修；下午对方 IT 关心资料不上云。',
+  open:[['你答应','周五前寄新报价、准备延长保修条款'],['陈经理答应','确认折扣上限（未完成）']],links:[['person','wang',null,'王先生'],['scene','s2',5,'看 3% 那句'],['scene','s4',3,'报价单要写清楚']]}
 ];
 /* ---------- state ---------- */
 const S={tab:'timeline',view:'day',date:TODAY,review:false,stack:[],ov:null,taskF:'all',memSec:'people',
@@ -598,7 +598,7 @@ function monthBody(){
   const cnt={};all.forEach(s=>s.people.forEach(p=>{if(p!=='我')cnt[p]=(cnt[p]||0)+1}));const topP=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   return `<div class="sec-t">颜色越深＝录得越多<span class="cnt">点一天看当天</span></div>${monthGrid('heat')}
   <div class="heatleg">少 ${[0.15,0.35,0.55,0.75,0.95].map(a=>`<i style="background:rgba(79,107,237,${a})"></i>`).join('')} 多　<i style="background:none;border:1px dashed #ccc"></i> 未到　<i style="background:#E8913A;height:3px;width:12px"></i> 有行程</div>
-  <div class="card msum">12 月到今天：<b>${all.length}</b> 个场景、约 <b>${Math.round(mins/60)}</b> 小时录音。<br>最常出现：<b>${topP?topP[0]:''}</b>（${topP?topP[1]:0} 个场景）・主要专案：晨光科技报价。<br><span style="font-size:12px;color:#9AA1AE">12/1–12/17 为示范用概要资料</span></div>`;
+  <div class="card msum">12 月到今天：<b>${all.length}</b> 个场景、约 <b>${Math.round(mins/60)}</b> 小时录音。<br>最常出现：<b>${topP?topP[0]:''}</b>（${topP?topP[1]:0} 个场景）・主要项目：晨光科技报价。<br><span style="font-size:12px;color:#9AA1AE">12/1–12/17 为示范用概要资料</span></div>`;
 }
 
 /* ---------- tasks ---------- */
@@ -618,7 +618,7 @@ function vTasks(){
 }
 
 /* ---------- AI ---------- */
-const SCOPE={time:['时间范围',['全部','今天','本周','12 月']],person:['人物',['全部','王先生','林小姐','陈经理','阿哲','妈妈']],project:['专案',['全部','晨光科技报价','OneOnly Mic App 改版','年末聚餐']],type:['场景类型',['全部','会议','讨论','备忘','通话']],device:['设备',['全部','录音卡 R7','录音豆','手表','手机']]};
+const SCOPE={time:['时间范围',['全部','今天','本周','12 月']],person:['人物',['全部','王先生','林小姐','陈经理','阿哲','妈妈']],project:['项目',['全部','晨光科技报价','OneOnly Mic App 改版','年末聚餐']],type:['场景类型',['全部','会议','讨论','备忘','通话']],device:['设备',['全部','录音卡 R7','录音豆','手表','手机']]};
 const EXQ=[['上周我答应了谁什么？','整理你说出口的承诺'],['12 月和王先生谈过哪些报价？','跨多次会议汇整'],['今天的技术说明，对方担心什么？','回顾单一场景'],['妈妈最近说了什么？','家人通话']];
 function inScope(s){const sc=S.ai.scope;
   if(sc.time==='今天'&&s.date!==TODAY)return false;if(sc.time==='本周'&&s.date<'2026-12-21')return false;
@@ -634,11 +634,11 @@ function liveHTML(){const q=S.ai.q.trim();if(!q)return '';const r=searchLines(q)
   return `<div class="lvh"><span>即时搜寻原句（${r.length}）</span><span style="font-weight:500">按送出让 Mac 回答</span></div>${r.length?r.slice(0,8).map(([sid,i])=>{const s=SC[sid],l=s.tr[i];return `<button class="lv" data-a="scene" data-id="${sid}" data-li="${i}"><div class="lvm">${md(s.date)} ${l.t}・${s.short}</div><div class="lvx"><b>${esc(l.sp)}</b>：${hlText(l.x,q)}</div></button>`}).join(''):'<div style="padding:10px 14px 14px;font-size:13px;color:#9AA1AE">没有符合的原句（范围：'+scopeLabel()+'）</div>'}`;}
 function scopeLabel(){const sc=S.ai.scope;const a=Object.keys(sc).filter(k=>sc[k]!=='全部').map(k=>sc[k]);return a.length?a.join('・'):'全部纪录';}
 function answerFor(q){
-  if(q.includes('答应'))return {text:'你答应王先生周五前寄新报价，并准备延长保固条款。',cites:[['s2',7],['s2',5]]};
-  if(q.includes('王先生')&&q.includes('报价'))return {text:'12 月和王先生谈过 2 次报价：\n• 12/18 第一次会议：王先生提到预算上限，要求下周提供第一版报价。\n• 12/23 报价会议：希望单价再降 5%；你提出先给 3% 加延长保固，周五前寄新报价。',cites:[['r1',0],['r1',2],['s2',2],['s2',5]]};
+  if(q.includes('答应'))return {text:'你答应王先生周五前寄新报价，并准备延长保修条款。',cites:[['s2',7],['s2',5]]};
+  if(q.includes('王先生')&&q.includes('报价'))return {text:'12 月和王先生谈过 2 次报价：\n• 12/18 第一次会议：王先生提到预算上限，要求下周提供第一版报价。\n• 12/23 报价会议：希望单价再降 5%；你提出先给 3% 加延长保修，周五前寄新报价。',cites:[['r1',0],['r1',2],['s2',2],['s2',5]]};
   if(q.includes('担心')||q.includes('技术说明'))return {text:'对方 IT 担心资料会上云。你们说明所有录音都在客户自己的 Mac 本地处理，王先生希望报价单上写清楚这点。',cites:[['s4',1],['s4',3]]};
   if(q.includes('妈妈'))return {text:'12/22 通话中，妈妈说月底生日简单吃个饭就好，也提醒你天冷多穿一点。你在 12/23 通勤备忘里记下要买生日礼物。',cites:[['p3',0],['s1',1]]};
-  const keys=['报价','保固','折扣','王先生','林小姐','陈经理','阿哲','聚餐','首页','时间轴','云','生日','设计'];
+  const keys=['报价','保修','折扣','王先生','林小姐','陈经理','阿哲','聚餐','首页','时间轴','云','生日','设计'];
   const hit=keys.filter(k=>q.includes(k));let cites=[];hit.forEach(k=>searchLines(k).forEach(c=>{if(!cites.some(x=>x[0]===c[0]&&x[1]===c[1]))cites.push(c)}));
   if(!cites.length){const r=searchLines(q);cites=r;}
   if(!cites.length)return {text:'Mac 没有找到相关的录音内容。可以换个说法，或放宽上方的范围。',cites:[]};
@@ -668,8 +668,8 @@ function lastScene(name){return SCLIST.filter(s=>s.people.includes(name)&&s.st==
 function confirmBtns(k){return `<button class="btn sm" data-a="mconfirm" data-k="${k}" style="background:var(--gl);color:var(--g)">确认</button><button class="btn sm ghost" data-a="mreject" data-k="${k}">不对</button>`;}
 function aiCount(){let n=0;Object.values(PEOPLE).forEach(p=>{if(!p.c)n++;p.facts.forEach(f=>{if(!f.c&&!f.rm)n++});});DEC.forEach(d=>{if(!d.c&&!d.rm)n++});ME.forEach(m=>{if(!m.c&&!m.rm)n++});Object.values(PROJ).forEach(p=>{if(!p.c)n++});return n;}
 function vMemory(){const sec=S.memSec;
-  let h=`<div class="hd"><h1>记忆</h1><div class="sub">跨时间留下来的：人、专案、决定、关于我</div></div>
-  <div style="padding:0 14px 10px"><div class="seg" style="display:flex">${[['people','人物'],['proj','专案'],['dec','决定'],['me','关于我']].map(s=>`<button style="flex:1" class="${sec===s[0]?'on':''}" data-a="memsec" data-v="${s[0]}">${s[1]}</button>`).join('')}</div></div>`;
+  let h=`<div class="hd"><h1>记忆</h1><div class="sub">跨时间留下来的：人、项目、决定、关于我</div></div>
+  <div style="padding:0 14px 10px"><div class="seg" style="display:flex">${[['people','人物'],['proj','项目'],['dec','决定'],['me','关于我']].map(s=>`<button style="flex:1" class="${sec===s[0]?'on':''}" data-a="memsec" data-v="${s[0]}">${s[1]}</button>`).join('')}</div></div>`;
   const n=aiCount();if(n)h+=`<div class="notice">有 ${n} 项是「AI 推测」。确认后会标成「已确认」，Mac 之后会更准。</div>`;
   if(sec==='people')h+=Object.keys(PEOPLE).map(k=>{const p=PEOPLE[k];const ls=lastScene(p.name);return `<button class="card mitem" data-a="person" data-id="${k}"><span class="av" style="background:${p.color}">${p.name[0]}</span><div class="mb"><div class="mn">${p.name} ${cBadge(p.c)}</div><div class="ms">${p.role}${ls?'・最近：'+relDay(ls.date)+' '+ls.start:''}</div></div><span style="color:#C5CAD3">›</span></button>`}).join('');
   if(sec==='proj')h+=Object.keys(PROJ).map(k=>{const p=PROJ[k];const n=SCLIST.filter(s=>s.project===k).length;return `<button class="card mitem" data-a="project" data-id="${k}"><span class="av" style="background:#EEF1FE;color:#4F6BED;font-size:13px">${n}</span><div class="mb"><div class="mn">${p.name} ${cBadge(p.c)}</div><div class="ms">${p.desc}・${n} 个场景</div></div><span style="color:#C5CAD3">›</span></button>`}).join('');
@@ -684,14 +684,14 @@ function pScene(p){const s=SC[p.id];
   const tabs=[['sum','摘要'],['tr','逐字稿'],['todo','待办'],['sp','说话人']];
   let body='';
   if(s.st!=='done'){
-    body=`<div class="card status-blk">${s.st==='proc'?`<div class="dot st-xfer" style="width:12px;height:12px"></div><div style="font-weight:700;color:#1E2330;margin:8px 0 4px">Mac 处理中</div>正在转写、切场景、辨识说话人…<br>预计 3 分钟后完成，完成后会出现在时间轴。<div class="prog stripe" style="margin-top:14px"><i style="width:55%"></i></div>`:`<div class="dot st-off" style="width:12px;height:12px"></div><div style="font-weight:700;color:#1E2330;margin:8px 0 4px">待处理・排队中</div>这段由手表录下，排在 Mac 伫列中。<br>手表目前离线（电量 18%），完成传输后就会开始处理。`}</div>`;
+    body=`<div class="card status-blk">${s.st==='proc'?`<div class="dot st-xfer" style="width:12px;height:12px"></div><div style="font-weight:700;color:#1E2330;margin:8px 0 4px">Mac 处理中</div>正在转写、切场景、辨识说话人…<br>预计 3 分钟后完成，完成后会出现在时间轴。<div class="prog stripe" style="margin-top:14px"><i style="width:55%"></i></div>`:`<div class="dot st-off" style="width:12px;height:12px"></div><div style="font-weight:700;color:#1E2330;margin:8px 0 4px">待处理・排队中</div>这段由手表录下，排在 Mac 队列中。<br>手表目前离线（电量 18%），完成传输后就会开始处理。`}</div>`;
   } else if(p.tab==='sum'){
     const decs=DEC.filter(d=>d.sc===s.id&&!d.rm);const mks=s.tr.map((l,i)=>[l,i]).filter(x=>x[0].mk);
     body=`<div class="card blk"><h4>摘要</h4><p>${esc(s.sum)}</p></div>
     <div class="card blk"><h4>重点</h4><ul class="pts" style="font-size:14.5px">${s.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${decs.length?`<div class="card blk"><h4>决定</h4>${decs.map(d=>`<div class="fact"><div class="fx">${esc(d.x)}<br><button class="srclink" data-a="line" data-li="${d.li}" data-go="1">听这句（${s.tr[d.li].t}）</button></div>${d.c?cBadge(true):cBadge(false)}</div>`).join('')}</div>`:''}
     ${mks.length?`<div class="card blk"><h4>标记 ${mks.length}</h4>${mks.map(([l,i])=>`<div class="lrow"><button class="srclink" style="margin:0" data-a="line" data-li="${i}" data-go="1">${l.t}</button><span style="flex:1;font-size:13.5px">${esc(l.sp)}：${esc(l.x)}</span></div>`).join('')}</div>`:''}
-    <div class="card blk"><h4>参与者・专案</h4><div class="cf" style="margin:0">${pChips(s)||'<span style="font-size:13px;color:#9AA1AE">只有我</span>'}${s.project?`<button class="chip" data-a="project" data-id="${s.project}">专案：${PROJ[s.project].name} ›</button>`:''}</div></div>`;
+    <div class="card blk"><h4>参与者・项目</h4><div class="cf" style="margin:0">${pChips(s)||'<span style="font-size:13px;color:#9AA1AE">只有我</span>'}${s.project?`<button class="chip" data-a="project" data-id="${s.project}">项目：${PROJ[s.project].name} ›</button>`:''}</div></div>`;
   } else if(p.tab==='tr'){
     body=`<div style="font-size:11.5px;color:#9AA1AE;padding:10px 18px 4px">点一句就播放那句；长按或点「⋯」修正错字／说话人</div>`+s.tr.map((l,i)=>`<div class="line ${p.hl===i?'hl':''}" data-a="line" data-li="${i}"><span class="lt">${l.t}</span><div class="lb"><div class="ls" style="color:${spColor(l.sp)}">${esc(l.sp)}${l.mk?'<span class="mkd">● 标记</span>':''}</div><div class="lx">${esc(l.x)}</div></div><button class="lm" data-a="edit" data-li="${i}" aria-label="修正">⋯</button></div>`).join('');
   } else if(p.tab==='todo'){
@@ -743,7 +743,7 @@ function ovDevices(){return `<div class="bd" data-a="close"></div><div class="sh
   ${DEVORDER.map(k=>{const d=DEV[k];return `<div class="drow"><span class="dsw" style="background:${d.color}"></span><div style="flex:1"><div class="dname">${d.name}<span class="dot st-${d.status}"></span><span style="font-size:12.5px;font-weight:600;color:${STCOL[d.status]}">${STTXT[d.status]}</span></div>
   <div class="dmeta">${d.battery!=null?'电量 '+d.battery+'%・':''}${d.status==='xfer'?`待传 ${d.pending} 个档・${d.progress}%`:'待传 '+d.pending}・上次同步 ${d.lastSync}${d.note?`<br><span style="color:#D94F4F;font-weight:600">${d.note}</span>`:''}</div>
   ${d.status==='xfer'?`<div class="prog"><i style="width:${d.progress}%"></i></div>`:''}</div></div>`}).join('')}
-  <div class="sec-t" style="padding-top:14px">Mac 处理伫列</div>
+  <div class="sec-t" style="padding-top:14px">Mac 处理队列</div>
   <div class="qrow"><span class="qs" style="background:#F1ECFD;color:#7350D6">处理中</span><span style="flex:1">15:20–16:05 产品周会</span><span style="font-size:12px;color:#9AA1AE">录音豆</span></div>
   <div style="padding:0 18px 6px"><div class="prog stripe"><i style="width:55%"></i></div></div>
   <div class="qrow"><span class="qs" style="background:#F0F2F5;color:#5b6270">排队中</span><span style="flex:1">16:10–16:30 随口备忘</span><span style="font-size:12px;color:#9AA1AE">手表</span></div>

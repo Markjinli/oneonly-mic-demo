@@ -427,14 +427,14 @@ const SCENES = [
     L('11:52','我','好，我等一下把首页截图传给你。'),
     L('11:58','林小姐','对了，晚上聚餐的餐厅订了吗？')]},
   {id:'s2', d:'12/23', s:'10:00', e:'11:05', title:'和王先生的报价会议', dev:['r7'], st:'done', people:['王先生','我'], proj:'晨光科技报价', marks:2,
-   points:['王先生希望单价降 5%','周五前要新报价','决定先给 3% 加延长保固'],
-   decisions:['报价先给 3% 加延长保固'], lines:[
+   points:['王先生希望单价降 5%','周五前要新报价','决定先给 3% 加延长保修'],
+   decisions:['报价先给 3% 加延长保修'], lines:[
     L('10:02','王先生','今天主要想谈一下新的报价。'),
     L('10:03','我','好的，上次的方案您觉得哪里需要调整？'),
     L('10:05','王先生','单价的部分，我们希望可以再降 5%。', true),
     L('10:06','我','5% 有点困难，我们内部要再评估。'),
-    L('10:12','王先生','如果有延长保固，我们也可以考虑。'),
-    L('10:15','我','那我们先以 3% 加延长保固来规划看看。'),
+    L('10:12','王先生','如果有延长保修，我们也可以考虑。'),
+    L('10:15','我','那我们先以 3% 加延长保修来规划看看。'),
     L('10:24','王先生','可以，周五前给我新的报价可以吗？', true),
     L('10:25','我','没问题，周五前寄给您。')]},
   {id:'s1', d:'12/23', s:'09:10', e:'09:40', title:'通勤随口备忘', dev:['phone'], st:'done', people:['我'], proj:'OneOnly Mic App 改版', memo:true,
@@ -457,7 +457,7 @@ const SCENES = [
   {id:'q5', d:'12/19', s:'20:30', e:'20:45', title:'App 点子口述', dev:['phone'], st:'done', people:['我'], proj:'OneOnly Mic App 改版',
    points:['问 AI 应该是最常用的动作'], lines:[L('20:31','我','其实我最常做的事，就是问它某件事上次怎么说的。'), L('20:38','我','也许「问」应该放在很前面。')]},
   {id:'q4', d:'12/19', s:'17:00', e:'17:25', title:'和妈妈通话', dev:['phone'], st:'done', people:['妈妈','我'], proj:'',
-   points:['聊到下个月的生日'], lines:[L('17:03','妈妈','下个月生日不用买什么啦。'), L('17:05','我','好啦，我自己看著办。')]},
+   points:['聊到下个月的生日'], lines:[L('17:03','妈妈','下个月生日不用买什么啦。'), L('17:05','我','好啦，我自己看着办。')]},
   {id:'q3', d:'12/19', s:'15:00', e:'15:20', title:'散步随想', dev:['watch'], st:'done', people:['我'], proj:'',
    points:['想整理年末要感谢的人'], lines:[L('15:04','我','年底想写几张卡片给这一年帮过我的人。'), L('15:12','我','林小姐、陈经理都要。')]},
   {id:'q2', d:'12/19', s:'12:30', e:'13:40', title:'和阿哲吃午餐', dev:['bean'], st:'done', people:['阿哲','我'], proj:'年末聚餐',
@@ -468,13 +468,13 @@ const SCENES = [
   {id:'r4', d:'12/18', s:'16:30', e:'17:10', title:'和林小姐对稿', dev:['bean'], st:'done', people:['林小姐','我'], proj:'OneOnly Mic App 改版',
    points:['确认设备页的文案'], lines:[L('16:34','林小姐','设备页的字可以再短一点。'), L('16:40','我','好，我改成两个字的状态。')]},
   {id:'r3', d:'12/18', s:'14:00', e:'15:00', title:'部门会议', dev:['r7'], st:'done', people:['陈经理','林小姐','我'], proj:'',
-   points:['年底前各专案进度'], lines:[L('14:05','陈经理','年底前每个专案都要有结论。'), L('14:20','林小姐','App 改版下周给第一版。')]},
+   points:['年底前各项目进度'], lines:[L('14:05','陈经理','年底前每个项目都要有结论。'), L('14:20','林小姐','App 改版下周给第一版。')]},
   {id:'r2', d:'12/18', s:'12:40', e:'12:50', title:'午餐随口备忘', dev:['phone'], st:'done', people:['我'], proj:'', memo:true,
    points:['下午要整理王先生的需求'], lines:[L('12:42','我','下午要把王先生的需求整理一下。')]},
   {id:'r1', d:'12/18', s:'10:00', e:'10:50', title:'和王先生第一次会议', dev:['r7'], st:'done', people:['王先生','我'], proj:'晨光科技报价',
    points:['王先生提到预算上限','要求下周提供报价'], lines:[
     L('10:04','王先生','我们今年的预算上限大概就在这里。'), L('10:10','我','了解，我们会依这个范围来规划。'),
-    L('10:21','王先生','下周可以先给我一份报价吗？'), L('10:22','我','可以，下周提供给您。'), L('10:30','王先生','保固的部分下次再谈。')]}
+    L('10:21','王先生','下周可以先给我一份报价吗？'), L('10:22','我','可以，下周提供给您。'), L('10:30','王先生','保修的部分下次再谈。')]}
 ];
 const SC = id => SCENES.find(s => s.id === id);
 const sceneLabel = sc => sc.d + ' ' + sc.s + ' ' + sc.title;
@@ -482,7 +482,7 @@ const sceneLabel = sc => sc.d + ' ' + sc.s + ' ' + sc.title;
 const TODOS = [
   {id:'g1', text:'把首页截图传给林小姐', sug:true, conf:'中', src:{sc:'s3', t:'11:52'}},
   {id:'g2', text:'查一下聚餐餐厅', sug:true, conf:'低', src:{sc:'s3', t:'11:58'}},
-  {id:'t2', text:'准备延长保固条款', kind:1, grp:'today', due:'今天', src:{sc:'s2', t:'10:15'}},
+  {id:'t2', text:'准备延长保修条款', kind:1, grp:'today', due:'今天', src:{sc:'s2', t:'10:15'}},
   {id:'t1', text:'周五前寄新报价给王先生', kind:1, grp:'week', due:'周五 12/25', src:{sc:'s2', t:'10:24'}},
   {id:'t3', text:'陈经理要确认折扣上限', kind:2, grp:'week', due:'等对方', src:{sc:'s4', t:'14:50'}},
   {id:'t4', text:'买妈妈的生日礼物', kind:3, grp:'week', due:'', src:{sc:'s1', t:'09:20'}}
@@ -535,7 +535,7 @@ function renderDevSheet(){
   }).join('');
   $('#devSheet').innerHTML =
     '<div class="sh-t">设备<button class="x" data-a="closesheet">完成</button></div>' + rows +
-    '<div class="sec">Mac 处理伫列</div>' +
+    '<div class="sec">Mac 处理队列</div>' +
     '<div class="qrow"><span class="lab b-p">处理中</span><span style="flex:1">15:20–16:05 产品周会<div class="prog stripe" style="margin-top:5px"></div></span></div>' +
     '<div class="qrow"><span class="lab b-gr">排队中</span><span style="flex:1">16:10–16:30 随口备忘 <small style="color:#9AA1AE">（等手表传入）</small></span></div>' +
     '<div class="qrow"><span class="lab b-g">失败</span><span style="flex:1;color:#6B7280">0 个</span></div>' +
@@ -669,7 +669,7 @@ function renderDetail(){
   const tabs = ['摘要','逐字稿','待办','说话人'];
   let body = '';
   if (sc.st === 'proc') {
-    body = '<div class="conf" style="background:#F3F5FE;border-color:#D8DEFA">Mac 处理中：正在转写与切场景（伫列第 1 位，预计约 5 分钟）。完成后摘要、逐字稿会自动出现在这里。</div>' +
+    body = '<div class="conf" style="background:#F3F5FE;border-color:#D8DEFA">Mac 处理中：正在转写与切场景（队列第 1 位，预计约 5 分钟）。完成后摘要、逐字稿会自动出现在这里。</div>' +
       '<div class="sk" style="width:90%;margin-top:18px"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:50%"></div>' +
       '<div class="h4">录音资讯</div><div class="kv"><span>时间</span>12/23 ' + sc.s + '–' + sc.e + '</div><div class="kv"><span>设备</span>' + devChips(sc) + '</div>';
   } else if (sc.st === 'pend') {
@@ -680,12 +680,12 @@ function renderDetail(){
     const ppl = sc.people.join('、');
     body = '<div class="kv"><span>时间</span>' + sc.d + ' ' + sc.s + '–' + sc.e + '（' + Math.round(sceneDur(sc)/60) + ' 分）</div>' +
       '<div class="kv"><span>设备</span><span style="width:auto;color:inherit">' + devChips(sc) + (sc.dev.length > 1 ? ' <small style="color:#6B7280">同时录，已合并为一场</small>' : '') + '</span></div>' +
-      '<div class="kv"><span>参与者</span>' + esc(ppl) + '</div>' + (sc.proj ? '<div class="kv"><span>专案</span>' + esc(sc.proj) + '</div>' : '') +
+      '<div class="kv"><span>参与者</span>' + esc(ppl) + '</div>' + (sc.proj ? '<div class="kv"><span>项目</span>' + esc(sc.proj) + '</div>' : '') +
       '<div class="h4">重点</div><ul class="pts">' + sc.points.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
       ((sc.decisions && sc.decisions.length) ? '<div class="h4">决定</div><ul class="pts">' + sc.decisions.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '');
     const marked = sc.lines.filter(l => l.mark);
     if (marked.length) body += '<div class="h4">标记（' + marked.length + '）</div>' + marked.map(l => '<button class="cite" data-a="seek" data-t="' + l.t + '"><div class="ch"><i style="background:' + spkColor(l.sp) + '"></i>' + l.t + '・' + esc(l.sp) + '</div><div class="cq">' + esc(l.text) + '</div></button>').join('');
-    if (sc.id === 's2') body += '<div class="h4">需要你确认</div>' + confCard('dec-s2', '记住这个决定：报价先给 3% 加延长保固？', '记住', '不用');
+    if (sc.id === 's2') body += '<div class="h4">需要你确认</div>' + confCard('dec-s2', '记住这个决定：报价先给 3% 加延长保修？', '记住', '不用');
     if (sc.id === 's4') body += '<div class="h4">需要你确认</div>' + confCard('name-s4', '「晨光科技」还是「辰光科技」？', '晨光科技', '辰光科技') + confCard('merge-s4', '14:00 和 14:35 这两段是同一场说明会吗？', '是同一场', '分开');
   } else if (D.tab === '逐字稿') {
     body = '<div style="font-size:11.5px;color:#9AA1AE;margin-bottom:6px">点一句就从那里播放・长按或点「⋯」修正</div>' +
@@ -777,12 +777,12 @@ const SUGG = [
   ['上周我答应了谁什么？','提问'],
   ['12 月和王先生谈过哪些报价？','提问'],
   ['林小姐对首页有什么建议？','提问'],
-  ['保固','关键字']
+  ['保修','关键字']
 ];
 const SCOPE_OPTS = {
   time:{label:'时间', opts:['全部','今天','本周','上周']},
   person:{label:'人物', opts:['全部','王先生','林小姐','陈经理','阿哲','妈妈']},
-  proj:{label:'专案', opts:['全部','晨光科技报价','OneOnly Mic App 改版','年末聚餐']}
+  proj:{label:'项目', opts:['全部','晨光科技报价','OneOnly Mic App 改版','年末聚餐']}
 };
 function inScope(sc){
   const t = S.scope.time;
@@ -803,13 +803,13 @@ function searchLines(kw){
 function makeAnswer(q){
   const has = re => re.test(q);
   if (has(/答应/) && has(/陈经理|别人答应|答应我/)) return {text:'陈经理答应你：回去确认折扣上限后再告诉你（12/23 晨光科技技术说明）。这件事已在清单「别人答应我」。', cites:[{sc:'s4', t:'14:50'}, {sc:'p1', t:'10:18'}]};
-  if (has(/答应/)) return {text:'你答应王先生周五前寄新报价，并准备延长保固条款。', cites:[{sc:'s2', t:'10:25'}, {sc:'s2', t:'10:15'}]};
-  if (has(/报价/)) return {text:'12 月你和王先生谈过 2 次报价：\n・12/18 第一次会议：王先生提到预算上限，要求下周提供报价。\n・12/23 报价会议：王先生希望单价降 5%，决定先给 3% 加延长保固，周五前寄新报价。', cites:[{sc:'r1', t:'10:21'}, {sc:'s2', t:'10:15'}]};
+  if (has(/答应/)) return {text:'你答应王先生周五前寄新报价，并准备延长保修条款。', cites:[{sc:'s2', t:'10:25'}, {sc:'s2', t:'10:15'}]};
+  if (has(/报价/)) return {text:'12 月你和王先生谈过 2 次报价：\n・12/18 第一次会议：王先生提到预算上限，要求下周提供报价。\n・12/23 报价会议：王先生希望单价降 5%，决定先给 3% 加延长保修，周五前寄新报价。', cites:[{sc:'r1', t:'10:21'}, {sc:'s2', t:'10:15'}]};
   if (has(/首页|林小姐|设备状态/)) return {text:'林小姐建议：设备状态不用占一整页，改成右上角几个小点；首页留给时间轴，左边加一条窄条看哪台设备在录。你们已决定照这样改。', cites:[{sc:'s3', t:'11:34'}, {sc:'s3', t:'11:45'}]};
   if (has(/云|IT|资料|卖点/)) return {text:'晨光科技的 IT 担心资料上云。你说明所有录音都在对方自己的 Mac 上处理，陈经理认为这是最大的卖点。', cites:[{sc:'s4', t:'14:12'}, {sc:'s4', t:'14:15'}]};
   if (has(/妈妈|礼物|生日/)) return {text:'今天早上的通勤备忘提到要买妈妈的生日礼物，周末前要订好。已经放进清单。', cites:[{sc:'s1', t:'09:20'}, {sc:'q4', t:'17:03'}]};
   if (has(/聚餐|餐厅|阿哲/)) return {text:'今天 18:30 年末聚餐，和阿哲、林小姐。阿哲 12/19 说想吃火锅、大约 6 人；餐厅还没订，林小姐中午问过你。', cites:[{sc:'q2', t:'12:41'}, {sc:'s3', t:'11:58'}]};
-  if (has(/决定/)) return {text:'最近的决定：\n・12/23 报价先给 3% 加延长保固（和王先生）\n・12/23 首页改成时间轴，设备状态用右上角小点（和林小姐）', cites:[{sc:'s2', t:'10:15'}, {sc:'s3', t:'11:41'}]};
+  if (has(/决定/)) return {text:'最近的决定：\n・12/23 报价先给 3% 加延长保修（和王先生）\n・12/23 首页改成时间轴，设备状态用右上角小点（和林小姐）', cites:[{sc:'s2', t:'10:15'}, {sc:'s3', t:'11:41'}]};
   return {text:'我在录音里没找到明确的答案。可以换个说法、放宽上面的范围，或只输入关键字直接找原话。', cites:[]};
 }
 function hl(text, kw){ const i = text.toLowerCase().indexOf(kw.toLowerCase()); if (i < 0) return esc(text); return esc(text.slice(0,i)) + '<mark>' + esc(text.slice(i, i+kw.length)) + '</mark>' + esc(text.slice(i+kw.length)); }

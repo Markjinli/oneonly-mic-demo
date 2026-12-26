@@ -356,11 +356,11 @@ const SCENES=[
   points:["想到首页可以用时间轴","记得买妈妈的生日礼物"],marks:0,
   lines:[L("09:12","我","首页或许可以直接用时间轴，一天发生了什么一眼就看到。"),L("09:20","我","对了，记得买妈妈的生日礼物，下周就是了。"),L("09:35","我","晚上聚餐的餐厅好像还没确定，再看看。")]},
  {id:"s2",date:"12-23",start:"10:00",end:"11:05",title:"和王先生的报价会议",dev:["r7"],status:"done",people:["王先生","我"],
-  points:["王先生希望单价降 5%，周五前要新报价","决定先给 3% 加延长保固"],marks:2,
-  lines:[L("10:02","王先生","今天主要想谈一下新的报价。"),L("10:03","我","好的，上次的方案您觉得哪里需要调整？"),L("10:05","王先生","单价的部分，我们希望可以再降 5%。","标记"),L("10:06","我","5% 有点困难，我们内部要再评估。"),L("10:12","王先生","如果有延长保固，我们也可以考虑。"),L("10:15","我","那我们先以 3% 加延长保固来规划看看。"),L("10:24","王先生","可以，周五前给我新的报价可以吗？","标记"),L("10:25","我","没问题，周五前寄给您。")]},
+  points:["王先生希望单价降 5%，周五前要新报价","决定先给 3% 加延长保修"],marks:2,
+  lines:[L("10:02","王先生","今天主要想谈一下新的报价。"),L("10:03","我","好的，上次的方案您觉得哪里需要调整？"),L("10:05","王先生","单价的部分，我们希望可以再降 5%。","标记"),L("10:06","我","5% 有点困难，我们内部要再评估。"),L("10:12","王先生","如果有延长保修，我们也可以考虑。"),L("10:15","我","那我们先以 3% 加延长保修来规划看看。"),L("10:24","王先生","可以，周五前给我新的报价可以吗？","标记"),L("10:25","我","没问题，周五前寄给您。")]},
  {id:"s3",date:"12-23",start:"11:30",end:"12:00",title:"和林小姐讨论 App 首页",dev:["bean"],status:"done",people:["林小姐","我"],
   points:["林小姐建议设备状态改成右上角小点","时间轴左侧加窄条"],marks:0,
-  lines:[L("11:31","林小姐","设备状态一直占著首页，有点浪费空间。"),L("11:33","林小姐","改成右上角几个小点就好，点开再看详细。"),L("11:40","我","那时间轴左边可以加一条窄条，看哪台设备在什么时候录。"),L("11:42","林小姐","好，我先画一版，你把现在的首页截图传给我。"),L("11:55","我","好，那就决定首页改成时间轴。")]},
+  lines:[L("11:31","林小姐","设备状态一直占着首页，有点浪费空间。"),L("11:33","林小姐","改成右上角几个小点就好，点开再看详细。"),L("11:40","我","那时间轴左边可以加一条窄条，看哪台设备在什么时候录。"),L("11:42","林小姐","好，我先画一版，你把现在的首页截图传给我。"),L("11:55","我","好，那就决定首页改成时间轴。")]},
  {id:"s4",date:"12-23",start:"14:00",end:"15:10",title:"晨光科技技术说明",dev:["r7","bean"],status:"done",people:["王先生","陈经理","我"],
   points:["对方 IT 担心资料上云","强调全部在本地 Mac 处理是卖点"],marks:0,
   lines:[L("14:02","陈经理","今天主要介绍我们的资料处理方式。"),L("14:10","王先生","我们 IT 比较担心资料会不会上云。"),L("14:12","我","全部都在您们自己的 Mac 上处理，不会上传到云端。"),L("14:20","王先生","这点很重要，是我们选择的关键。"),L("14:41","陈经理","折扣上限我回去确认，再告诉你。"),L("14:58","王先生","那就等你们的新报价。")]},
@@ -388,8 +388,8 @@ const SCENES=[
   points:["妈妈提醒天气冷要多穿"],marks:0,
   lines:[L("17:31","妈妈","日本那边冷不冷？要多穿一点。"),L("17:40","我","还好，我有买新外套。")]},
  {id:"w5",date:"12-19",start:"21:00",end:"21:30",title:"晨光科技报价草稿口述",dev:["r7"],status:"done",people:["我"],
-  points:["草拟报价三个方案，保固是谈判筹码"],marks:0,
-  lines:[L("21:02","我","报价先准备三个方案，延长保固可以当谈判筹码。"),L("21:15","我","单价最多让到 3%，再多要陈经理同意。")]},
+  points:["草拟报价三个方案，保修是谈判筹码"],marks:0,
+  lines:[L("21:02","我","报价先准备三个方案，延长保修可以当谈判筹码。"),L("21:15","我","单价最多让到 3%，再多要陈经理同意。")]},
  {id:"f1",date:"12-18",start:"10:00",end:"10:50",title:"和王先生第一次会议",dev:["r7"],status:"done",people:["王先生","我"],
   points:["王先生提到预算上限","要求下周提供报价"],marks:1,
   lines:[L("10:03","王先生","先跟您说，我们这个案子的预算有上限。"),L("10:10","我","了解，我们会在预算内规划。"),L("10:35","王先生","下周可以先提供一份报价吗？","标记"),L("10:36","我","可以，下周给您。")]},
@@ -406,7 +406,7 @@ const SCENES=[
 const SC={};SCENES.forEach(s=>SC[s.id]=s);
 const DAYS=[{d:"12-23",lab:"今天",wd:"周三"},{d:"12-22",lab:"昨天 12/22",wd:"周二"},{d:"12-19",lab:"12/19",wd:"周六"},{d:"12-18",lab:"12/18",wd:"周五"}];
 let TODOS=[
- {id:"t2",text:"准备延长保固条款",who:"me",person:"王先生",group:"today",due:"明天 10:00 电话前",src:{s:"s2",t:"10:15"},done:false},
+ {id:"t2",text:"准备延长保修条款",who:"me",person:"王先生",group:"today",due:"明天 10:00 电话前",src:{s:"s2",t:"10:15"},done:false},
  {id:"t1",text:"周五前寄新报价给王先生",who:"me",person:"王先生",group:"week",due:"12/25 周五",src:{s:"s2",t:"10:24"},done:false},
  {id:"t3",text:"陈经理要确认折扣上限",who:"them",person:"陈经理",group:"week",due:"",src:{s:"s4",t:"14:41"},done:false},
  {id:"t4",text:"买妈妈的生日礼物",who:"self",person:"",group:"later",due:"",src:{s:"s1",t:"09:20"},done:false}
@@ -416,7 +416,7 @@ let SUGS=[
  {id:"g2",text:"查一下聚餐餐厅",src:{s:"s1",t:"09:35"},low:true,group:"today",who:"self"}
 ];
 const DECISIONS=[
- {text:"报价先给 3% 加延长保固",ctx:"和王先生的报价会议",src:{s:"s2",t:"10:15"}},
+ {text:"报价先给 3% 加延长保修",ctx:"和王先生的报价会议",src:{s:"s2",t:"10:15"}},
  {text:"首页改成时间轴，设备状态用右上角小点",ctx:"和林小姐讨论 App 首页",src:{s:"s3",t:"11:55"}}
 ];
 const WHO={me:["我答应别人","w-me"],them:["别人答应我","w-them"],self:["自己","w-self"]};
@@ -465,7 +465,7 @@ function devPanel(){
    ${d.alert?`<div class="alert">${d.alert}</div>`:""}
   </div></div>`}).join("");
  return `${rows}
- <div class="qh">Mac 处理伫列</div>
+ <div class="qh">Mac 处理队列</div>
  <div class="qi"><span class="stchip proc">处理中</span><span style="flex:1">15:20–16:05 产品周会</span><span style="font-size:12px;color:var(--gr)">约 3 分钟</span></div>
  <div class="qi"><span class="stchip">排队中</span><span style="flex:1">16:10–16:30 随口备忘</span><span style="font-size:12px;color:var(--gr)">等手表上传</span></div>
  <div class="qi"><span class="stchip" style="background:#E9F6F0;color:var(--g)">失败 0</span><span style="flex:1;color:var(--gr)">目前没有失败的文件</span></div>
@@ -497,7 +497,7 @@ function viewToday(){
  return head+`
  <div class="digest">
   <div class="dg-n"><span><b>${today.length}</b>段录音</span><span><b>${nT}</b>个新待办</span><span><b>${nD}</b>个决定</span></div>
-  <div class="dg-s">上午和王先生谈定报价先给 3% 加延长保固；下午技术说明，对方最在意资料不上云。周会还在 Mac 处理中。</div>
+  <div class="dg-s">上午和王先生谈定报价先给 3% 加延长保修；下午技术说明，对方最在意资料不上云。周会还在 Mac 处理中。</div>
   <div class="dg-next"><i class="dot" style="background:var(--p)"></i>接下来 <b>18:30 年末聚餐</b>・明天 10:00 和王先生电话确认报价</div>
  </div>
  <div class="sec">今天的场景</div>
@@ -579,7 +579,7 @@ function renderFind(){
  }else{
   if(!S.qa.length){
    h+=`<div class="sec">试试问 Mac</div><div class="ex">${["上周我答应了谁什么？","12 月和王先生谈过哪些报价？"].map(e=>`<button class="chip" data-act="example" data-q="${e}">${e}</button>`).join("")}</div>
-   <div class="sec">或找关键字</div><div class="ex">${["延长保固","云端","首页","生日礼物"].map(e=>`<button class="chip" data-act="example" data-q="${e}">${e}</button>`).join("")}</div>`;
+   <div class="sec">或找关键字</div><div class="ex">${["延长保修","云端","首页","生日礼物"].map(e=>`<button class="chip" data-act="example" data-q="${e}">${e}</button>`).join("")}</div>`;
   }
  }
  if(S.qa.length) h+=`<div class="sec">问答</div>`+S.qa.slice().reverse().map(qaCard).join("");
@@ -587,9 +587,9 @@ function renderFind(){
  $("#fbody").innerHTML=h+`<div style="height:20px"></div>`;
 }
 function answerFor(q){
- if(/答应/.test(q)) return {answer:"你答应王先生周五前寄新报价，并准备延长保固条款。",cites:[{s:"s2",t:"10:25"},{s:"s2",t:"10:15"}]};
- if(/报价/.test(q)&&/(王先生|12 ?月)/.test(q)) return {answer:"12 月和王先生谈过两次报价：\n・12/18 第一次会议：王先生提到预算有上限，要求下周提供报价。\n・12/23 报价会议：王先生希望单价降 5%，决定先给 3% 加延长保固，周五前寄新报价。",cites:[{s:"f1",t:"10:35"},{s:"s2",t:"10:05"}]};
- const terms=["王先生","林小姐","陈经理","阿哲","妈妈","报价","保固","首页","时间轴","云","聚餐","生日","折扣","预算","餐厅","习惯"].filter(k=>q.includes(k));
+ if(/答应/.test(q)) return {answer:"你答应王先生周五前寄新报价，并准备延长保修条款。",cites:[{s:"s2",t:"10:25"},{s:"s2",t:"10:15"}]};
+ if(/报价/.test(q)&&/(王先生|12 ?月)/.test(q)) return {answer:"12 月和王先生谈过两次报价：\n・12/18 第一次会议：王先生提到预算有上限，要求下周提供报价。\n・12/23 报价会议：王先生希望单价降 5%，决定先给 3% 加延长保修，周五前寄新报价。",cites:[{s:"f1",t:"10:35"},{s:"s2",t:"10:05"}]};
+ const terms=["王先生","林小姐","陈经理","阿哲","妈妈","报价","保修","首页","时间轴","云","聚餐","生日","折扣","预算","餐厅","习惯"].filter(k=>q.includes(k));
  const hits=[];SCENES.forEach(sc=>sc.lines.forEach(l=>{if(terms.some(k=>l.tx.includes(k)||l.sp===k))hits.push({s:sc.id,t:l.t})}));
  if(!hits.length) return {answer:"Mac 没有在录音里找到相关内容。可以换个说法，或改用关键字找。",cites:[]};
  return {answer:`Mac 在 ${new Set(hits.map(h=>h.s)).size} 段对话里找到相关内容，以下是最相关的原话：`,cites:hits.slice(-3).reverse()};
@@ -614,7 +614,7 @@ function viewMe(){
  <div class="box"><div class="stline"><span class="lx">App 使用 ${tot} GB<small>手机剩余 41.6 GB</small></span></div>
   <div class="usage"><i style="width:${audio/3.4*100}%;background:var(--p)"></i><i style="width:${text/3.4*100}%;background:var(--g)"></i><i style="width:${cache/3.4*100}%;background:var(--gr)"></i></div>
   <div class="ulg"><span><i style="background:var(--p)"></i>音档 ${audio} GB</span><span><i style="background:var(--g)"></i>文字与摘要 ${text} GB</span><span><i style="background:var(--gr)"></i>快取 ${cache} GB</span></div>
-  <div class="stline" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="lx">只删音档留文字<small>${S.delAudio?"已开启：已转写、且 Mac 已备份的音档会从手机删除，文字与摘要留著。":"Mac 已备份的音档从手机删除，逐字稿和摘要都留在手机。"}</small></span><button class="tg ${S.delAudio?"on":""}" data-act="delAudio" aria-label="只删音档留文字"></button></div>
+  <div class="stline" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="lx">只删音档留文字<small>${S.delAudio?"已开启：已转写、且 Mac 已备份的音档会从手机删除，文字与摘要留着。":"Mac 已备份的音档从手机删除，逐字稿和摘要都留在手机。"}</small></span><button class="tg ${S.delAudio?"on":""}" data-act="delAudio" aria-label="只删音档留文字"></button></div>
  </div>
  <div class="sec">设备与 Mac</div>
  <div class="list"><button class="li" data-act="push" data-p="devices"><span class="ic" style="background:#E9F6F0;color:var(--g)">${ICON.dev}</span><span class="lx">设备与 Mac<small>${warnN?warnN+" 台需要处理・":""}首页右上角小点也能打开</small></span><span class="rv">${devDots()}</span><span class="chev">›</span></button></div>
@@ -803,7 +803,7 @@ const A={
  pickP(el){S.scopeP=el.dataset.k;closeOv();renderScope();renderFind()},
  push(el){push({type:el.dataset.p})},
  person(el){push({type:"person",n:el.dataset.n})},
- delAudio(){S.delAudio=!S.delAudio;renderTab(true);toast(S.delAudio?"已开启：只删音档，文字留著":"已关闭")},
+ delAudio(){S.delAudio=!S.delAudio;renderTab(true);toast(S.delAudio?"已开启：只删音档，文字留着":"已关闭")},
  setting(el){const k=el.dataset.k;S.settings[k]=!S.settings[k];renderPage(false)},
  exportDo(el){toast(`已准备「${el.dataset.n}」`)},
  spk(el){S.spkConfirmed=true;if(el.dataset.v==="1"){toast("已确认是王先生，Mac 会记住声音");renderPage(false)}else{const p=top();p.tab="transcript";renderPage(false);openEdit(lineIdx(SC[p.id],"10:24"))}}

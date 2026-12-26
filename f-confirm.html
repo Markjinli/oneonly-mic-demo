@@ -274,7 +274,7 @@ button{font-family:inherit;cursor:pointer}
     <a href="a-time.html">A 时间</a>
     <a href="f-confirm.html" class="cur">F 确认（本页）</a>
     <a href="b-jobs.html">B 任务</a>
-    <a href="c-objects.html">C 物件</a>
+    <a href="c-objects.html">C 对象</a>
     <a href="d-frequency.html">D 频率</a>
     <a href="e-interaction.html">E 互动</a>
   </div>
@@ -338,14 +338,14 @@ const SCENES = [
     points:[{t:'想到首页可以用时间轴', trust:'auto'},{t:'记得买妈妈的生日礼物', trust:'auto'}],
     lines:[{t:'09:11',s:'我',x:'想到首页可以直接用时间轴，打开就看到今天发生什么。'},{t:'09:13',s:'我',x:'设备状态不用占一整页。'},{t:'09:14',s:'我',x:'对了，妈妈生日快到了，记得买礼物。'},{t:'09:20',s:'我',x:'晨光的报价今天要谈，先想好底线。'}]},
   {id:'s2', date:'2026-12-23', start:'10:00', end:'11:05', title:'和王先生的报价会议', dev:['r7'], status:'done', people:['王先生','我'], flags:2,
-    points:[{t:'王先生希望单价降 5%', trust:'auto'},{t:'周五前要寄新报价', trust:'auto'},{t:'决定先给 3% 加延长保固', card:'c4'}],
-    lines:[{t:'10:02',s:'王先生',x:'今天主要想谈一下新的报价。'},{t:'10:03',s:'我',x:'好的，上次的方案您觉得哪里需要调整？'},{t:'10:05',s:'王先生',x:'单价的部分，我们希望可以再降 5%。'},{t:'10:06',s:'我',x:'5% 有点困难，我们内部要再评估。'},{t:'10:12',s:'王先生',x:'如果有延长保固，我们也可以考虑。'},{t:'10:15',s:'我',x:'那我们先以 3% 加延长保固来规划看看。'},{t:'10:24',s:'王先生',x:'可以，周五前给我新的报价可以吗？',card:'c1',uns:true},{t:'10:25',s:'我',x:'没问题，周五前寄给您。'}]},
+    points:[{t:'王先生希望单价降 5%', trust:'auto'},{t:'周五前要寄新报价', trust:'auto'},{t:'决定先给 3% 加延长保修', card:'c4'}],
+    lines:[{t:'10:02',s:'王先生',x:'今天主要想谈一下新的报价。'},{t:'10:03',s:'我',x:'好的，上次的方案您觉得哪里需要调整？'},{t:'10:05',s:'王先生',x:'单价的部分，我们希望可以再降 5%。'},{t:'10:06',s:'我',x:'5% 有点困难，我们内部要再评估。'},{t:'10:12',s:'王先生',x:'如果有延长保修，我们也可以考虑。'},{t:'10:15',s:'我',x:'那我们先以 3% 加延长保修来规划看看。'},{t:'10:24',s:'王先生',x:'可以，周五前给我新的报价可以吗？',card:'c1',uns:true},{t:'10:25',s:'我',x:'没问题，周五前寄给您。'}]},
   {id:'s3', date:'2026-12-23', start:'11:30', end:'12:00', title:'和林小姐讨论 App 首页', dev:['bean'], status:'done', people:['林小姐','我'],
     points:[{t:'设备状态改成右上角小点', trust:'you'},{t:'时间轴左侧加窄条', trust:'auto'},{t:'把首页截图传给林小姐', card:'c3'}],
     lines:[{t:'11:31',s:'林小姐',x:'首页现在设备状态太占空间了。'},{t:'11:33',s:'我',x:'那你觉得放哪里？'},{t:'11:34',s:'林小姐',x:'右上角几个小点就好，点开再看细节。'},{t:'11:40',s:'林小姐',x:'时间轴左边可以加一条窄条，看哪台设备在录。'},{t:'11:45',s:'我',x:'好，那首页就改成时间轴。'},{t:'11:52',s:'林小姐',x:'你回去把首页截图传给我，我再改一版。'},{t:'11:58',s:'林小姐',x:'晚上聚餐那家好像要先订？'}]},
   {id:'s4', date:'2026-12-23', start:'14:00', end:'15:10', title:'晨光科技技术说明', dev:['r7','bean'], status:'done', people:['王先生','陈经理','我'],
     points:[{t:'对方 IT 担心资料上云', trust:'auto'},{t:'全部在本地 Mac 处理是卖点', trust:'auto'},{t:'陈经理会确认折扣上限', trust:'auto'},{t:'14:00 与 14:35 是否为同一场', card:'c5'}],
-    lines:[{t:'14:03',s:'王先生',x:'晨光科技这边的 IT 比较担心资料上云。',card:'c2'},{t:'14:06',s:'我',x:'我们全部在本地的 Mac 处理，不会上传云端。'},{t:'14:12',s:'陈经理',x:'这点可以当成主要卖点来讲。'},{t:'14:34',s:'陈经理',x:'我们先休息五分钟。'},{t:'14:35',s:'王先生',x:'好，接著讲部署的部分。'},{t:'14:50',s:'陈经理',x:'折扣上限我回去确认后再跟你说。'},{t:'15:05',s:'王先生',x:'那就等你们的新报价。'}]},
+    lines:[{t:'14:03',s:'王先生',x:'晨光科技这边的 IT 比较担心资料上云。',card:'c2'},{t:'14:06',s:'我',x:'我们全部在本地的 Mac 处理，不会上传云端。'},{t:'14:12',s:'陈经理',x:'这点可以当成主要卖点来讲。'},{t:'14:34',s:'陈经理',x:'我们先休息五分钟。'},{t:'14:35',s:'王先生',x:'好，接着讲部署的部分。'},{t:'14:50',s:'陈经理',x:'折扣上限我回去确认后再跟你说。'},{t:'15:05',s:'王先生',x:'那就等你们的新报价。'}]},
   {id:'s5', date:'2026-12-23', start:'15:20', end:'16:05', title:'产品周会', dev:['bean'], status:'processing', people:[], points:[], lines:[]},
   {id:'s6', date:'2026-12-23', start:'16:10', end:'16:30', title:'随口备忘', dev:['watch'], status:'pending', people:[], points:[], lines:[]},
   {id:'s7', date:'2026-12-22', start:'10:30', end:'11:00', title:'和陈经理一对一', dev:['r7'], status:'done', people:['陈经理','我'],
@@ -378,8 +378,8 @@ const CARDS = [
   {id:'c1', type:'speaker', label:'说话人', conf:64, q:'10:24 这段声音是王先生吗？', sub:'第一次听到这个声音。确认一次，Mac 就会记住声纹。', scene:'s2', snips:[{t:'10:24', s:'王先生？', x:'可以，周五前给我新的报价可以吗？'}]},
   {id:'c2', type:'noun', label:'专有名词', conf:58, q:'「晨光科技」还是「辰光科技」？', sub:'右滑＝晨光科技（AI 的第一猜测），会加入 Mac 字典', scene:'s4', snips:[{t:'14:03', s:'王先生', x:'晨光科技这边的 IT 比较担心资料上云。'}]},
   {id:'c3', type:'todo', label:'待办建议', conf:71, q:'加入待办：把首页截图传给林小姐？', sub:'你答应林小姐的事', scene:'s3', snips:[{t:'11:52', s:'林小姐', x:'你回去把首页截图传给我，我再改一版。'}]},
-  {id:'c4', type:'decision', label:'决定', conf:76, q:'记住这个决定：报价先给 3% 加延长保固？', sub:'确认后会放进「记忆 › 决定」', scene:'s2', snips:[{t:'10:15', s:'我', x:'那我们先以 3% 加延长保固来规划看看。'}]},
-  {id:'c5', type:'split', label:'场景切分', conf:55, q:'14:00 和 14:35 这两段是同一场说明会吗？', sub:'14:34 后有一段安静，录音豆也换了文件', scene:'s4', snips:[{t:'14:34', s:'陈经理', x:'我们先休息五分钟。'},{t:'14:35', s:'王先生', x:'好，接著讲部署的部分。'}]}
+  {id:'c4', type:'decision', label:'决定', conf:76, q:'记住这个决定：报价先给 3% 加延长保修？', sub:'确认后会放进「记忆 › 决定」', scene:'s2', snips:[{t:'10:15', s:'我', x:'那我们先以 3% 加延长保修来规划看看。'}]},
+  {id:'c5', type:'split', label:'场景切分', conf:55, q:'14:00 和 14:35 这两段是同一场说明会吗？', sub:'14:34 后有一段安静，录音豆也换了文件', scene:'s4', snips:[{t:'14:34', s:'陈经理', x:'我们先休息五分钟。'},{t:'14:35', s:'王先生', x:'好，接着讲部署的部分。'}]}
 ];
 const CARD = {}; CARDS.forEach(c => CARD[c.id] = c);
 
@@ -387,7 +387,7 @@ let COMMITS, DECISIONS, FACTS;
 function initMemory(){
   COMMITS = [
     {id:'k1', kind:'me', who:'王先生', text:'周五前寄新报价给王先生', due:'12/25 周五', src:{scene:'s2', t:'10:24'}, trust:'you', done:false},
-    {id:'k2', kind:'me', who:'王先生', text:'准备延长保固条款', due:'12/25 周五', src:{scene:'s2', t:'10:15'}, trust:'auto', done:false},
+    {id:'k2', kind:'me', who:'王先生', text:'准备延长保修条款', due:'12/25 周五', src:{scene:'s2', t:'10:15'}, trust:'auto', done:false},
     {id:'k3', kind:'them', who:'陈经理', text:'陈经理要确认折扣上限', src:{scene:'s4', t:'14:50'}, trust:'auto', done:false},
     {id:'k4', kind:'self', who:'自己', text:'买妈妈的生日礼物', src:{scene:'s1', t:'09:14'}, trust:'auto', done:false}
   ];
@@ -450,7 +450,7 @@ function applyCard(id, r, val){
     S.added.push('1 个承诺');
     toast('已加入承诺：' + t);
   } else if(c.type === 'decision'){
-    const t = val || '报价先给 3% 加延长保固';
+    const t = val || '报价先给 3% 加延长保修';
     DECISIONS.unshift({id:'d2', text:t, who:['王先生'], src:{scene:'s2', t:'10:15'}, trust:'you', fresh:true});
     S.added.push('1 个决定');
     toast('已记住这个决定');
@@ -657,8 +657,8 @@ function renderInstant(){
 }
 function answerFor(q){
   const n = q.replace(/\s/g, '');
-  if(n.includes('答应')) return {html:'你答应<b>王先生</b>：周五（12/25）前寄新报价，并准备延长保固条款。', cites:[{scene:'s2', t:'10:24'},{scene:'s2', t:'10:15'}], note:'另外，陈经理答应你会确认折扣上限。'};
-  if(n.includes('报价') && n.includes('王')) return {html:'12 月和王先生谈过两次报价：<br>• <b>12/18</b> 第一次会议：王先生提到预算上限，要求下周提供报价。<br>• <b>12/23</b> 报价会议：希望单价降 5%，你提出先给 3% 加延长保固，周五前寄新报价。', cites:[{scene:'s15', t:'14:05'},{scene:'s2', t:'10:15'}]};
+  if(n.includes('答应')) return {html:'你答应<b>王先生</b>：周五（12/25）前寄新报价，并准备延长保修条款。', cites:[{scene:'s2', t:'10:24'},{scene:'s2', t:'10:15'}], note:'另外，陈经理答应你会确认折扣上限。'};
+  if(n.includes('报价') && n.includes('王')) return {html:'12 月和王先生谈过两次报价：<br>• <b>12/18</b> 第一次会议：王先生提到预算上限，要求下周提供报价。<br>• <b>12/23</b> 报价会议：希望单价降 5%，你提出先给 3% 加延长保修，周五前寄新报价。', cites:[{scene:'s15', t:'14:05'},{scene:'s2', t:'10:15'}]};
   if(n.includes('IT') || n.includes('上云')) return {html:'晨光科技的 IT 担心资料上云。你回应全部在本地 Mac 处理，陈经理建议把这点当主要卖点。', cites:[{scene:'s4', t:'14:03'},{scene:'s4', t:'14:12'}]};
   if(n.includes('折扣')) return {html:'还没有。12/23 技术说明中陈经理说会回去确认，之后没有相关纪录。这件事在「记忆 › 承诺 › 别人答应我」里。', cites:[{scene:'s4', t:'14:50'}]};
   const loc = searchLocal(q.length > 4 ? q.slice(0, 4) : q);
@@ -697,7 +697,7 @@ function renderMemory(){
       return `<div class="prow" data-a="person" data-v="${k}"><div class="av" style="background:${p.color}">${p.ini}</div><div style="flex:1"><div style="font-weight:600">${p.name}</div><div class="muted">${p.role}${last ? '・最近 ' + last : ''}</div></div><span class="muted">${n} 项 ›</span></div>`; }).join('');
   } else if(S.memSeg === 'decisions'){
     body = DECISIONS.map(d => mItem(d)).join('');
-    if(!S.res.c4) body += `<div class="hint" data-a="tab" data-v="today"><span>「报价先给 3% 加延长保固」还在等你确认</span><b>去确认 ›</b></div>`;
+    if(!S.res.c4) body += `<div class="hint" data-a="tab" data-v="today"><span>「报价先给 3% 加延长保修」还在等你确认</span><b>去确认 ›</b></div>`;
   } else if(S.memSeg === 'commits'){
     const grp = [['me','我答应别人'],['them','别人答应我'],['self','给自己']];
     body = grp.map(g => { const it = COMMITS.filter(k => k.kind === g[0]); return it.length ? `<div class="kind">${g[1]}</div>${it.map(commitItem).join('')}` : ''; }).join('');
@@ -734,7 +734,7 @@ function personHTML(o){
   let voice = '';
   if(o.id === 'wang') voice = S.res.c1 && S.res.c1.r !== 'skip' && (!S.res.c1.val || S.res.c1.val === '王先生') ? '<span class="pill g">声纹：已确认（今天）</span>' : '<span class="pill o">声纹：待确认 1 处</span>';
   else voice = '<span class="pill g">声纹：已确认</span>';
-  const up = o.id === 'wang' ? `<div class="kind">接下来</div><div class="mitem"><div class="mt">明天 10:00 和王先生电话确认报价</div><div class="muted" style="margin-top:2px">准备：新报价（3% ＋ 延长保固）</div></div>` : '';
+  const up = o.id === 'wang' ? `<div class="kind">接下来</div><div class="mitem"><div class="mt">明天 10:00 和王先生电话确认报价</div><div class="muted" style="margin-top:2px">准备：新报价（3% ＋ 延长保修）</div></div>` : '';
   const sec = (title, arr, fn) => arr.length ? `<div class="kind">${title}</div>${arr.map(fn).join('')}` : '';
   return `<div class="ov"><div class="ovh"><button class="back" data-a="back">‹</button><div class="tt"><b>${p.name}</b><span>${p.role}</span></div></div>
     <div class="body">
@@ -754,7 +754,7 @@ function sceneHTML(o){
     return `<div class="ov">${head}<div class="body"><div class="tcard skel" style="cursor:default;padding:16px"><span class="pill p"><span class="spin"></span> Mac 处理中・预计 3 分钟</span><div class="skl" style="width:80%;margin-top:14px"></div><div class="skl" style="width:60%"></div><div class="skl" style="width:70%"></div></div><div class="muted" style="margin-top:12px;line-height:1.6">Mac 正在转写、辨识说话人、整理重点。完成后，需要你确认的地方会出现在「今日」。</div></div></div>`;
   }
   if(sc.status === 'pending'){
-    return `<div class="ov">${head}<div class="body"><div class="mitem"><div class="mt">尚未传到 Mac</div><div class="muted" style="margin-top:4px;line-height:1.6">手表离线（电量 18%，上次同步 11:02）。把手表放上充电座，连上后会自动传送，接著排进 Mac 伫列。</div></div><button class="btn ghost sm" data-a="dev">看设备状态</button></div></div>`;
+    return `<div class="ov">${head}<div class="body"><div class="mitem"><div class="mt">尚未传到 Mac</div><div class="muted" style="margin-top:4px;line-height:1.6">手表离线（电量 18%，上次同步 11:02）。把手表放上充电座，连上后会自动传送，接着排进 Mac 队列。</div></div><button class="btn ghost sm" data-a="dev">看设备状态</button></div></div>`;
   }
   const tabs = [['summary','摘要'],['transcript','逐字稿'],['todo','待办'],['speakers','说话人']];
   const pc = pendingInScene(sc.id);
@@ -831,7 +831,7 @@ function openDev(){
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px"><b style="font-size:16px">设备</b><button class="iconbtn" data-a="closedev">✕</button></div>
     ${DEVSTATE.map(d => { const dv = DEV[d.id]; const bc = d.batt == null ? '' : d.batt < 25 ? '#D94F4F' : d.batt < 50 ? '#E8913A' : '#22A06B';
       return `<div class="drow"><span class="dot ${d.st}" style="margin-top:6px"></span><div style="flex:1"><div style="display:flex;justify-content:space-between"><span class="dn">${dv.name}</span>${d.batt == null ? '<span class="batt">本机</span>' : `<span class="batt"><i><b style="width:${d.batt * 0.16}px;background:${bc}"></b></i>${d.batt}%</span>`}</div><div class="ds">${d.label}・待传 ${d.pending} 个档・上次同步 ${d.sync}</div>${d.prog != null ? `<div class="xbar"><i style="width:${d.prog}%"></i></div><div class="ds">传送中 ${d.prog}%</div>` : ''}${d.st === 'warn' ? '<div class="ds" style="color:#D94F4F">请把手表放上充电座，连上后自动传送 1 个档</div>' : ''}</div></div>`; }).join('')}
-    <div style="margin-top:10px"><b style="font-size:14px">Mac 处理伫列</b>${q}</div>
+    <div style="margin-top:10px"><b style="font-size:14px">Mac 处理队列</b>${q}</div>
     <div class="drow" style="border:0;border-top:1px solid #ECEEF3;margin-top:4px"><span class="dot ${S.macOffline ? 'off' : 'ok'}" style="margin-top:6px"></span><div class="dn" style="font-weight:500">Mac 连接：${S.macOffline ? '离线（最后连接 16:38）' : '已连接（家中 Mac mini）'}</div></div>
   </div>`;
 }
@@ -848,7 +848,7 @@ function openCardEdit(c){
   if(c.type === 'speaker') inner = `<h3>这段是谁的声音？</h3><div class="muted">10:24「可以，周五前给我新的报价可以吗？」</div>${optList('v', [['王先生','王先生'],['陈经理','陈经理'],['林小姐','林小姐'],['新的人','其他人（新增）']], '王先生')}`;
   else if(c.type === 'noun') inner = `<h3>正确的写法是？</h3>${optList('v', [['晨光科技','晨光科技'],['辰光科技','辰光科技']], '晨光科技')}<input class="fld" id="fv" placeholder="或自己输入…">`;
   else if(c.type === 'todo') inner = `<h3>修改待办</h3><input class="fld" id="fv" value="把首页截图传给林小姐"><div class="muted" style="margin-top:6px">期限</div>${optList('due', [['今天','今天'],['明天 12/24','明天 12/24'],['','不设期限']], '明天 12/24')}`;
-  else if(c.type === 'decision') inner = `<h3>修改决定的内容</h3><textarea class="fld" id="fv" rows="3">报价先给 3% 加延长保固</textarea>`;
+  else if(c.type === 'decision') inner = `<h3>修改决定的内容</h3><textarea class="fld" id="fv" rows="3">报价先给 3% 加延长保修</textarea>`;
   else inner = `<h3>14:00 和 14:35 是…</h3>${optList('v', [['one','同一场说明会（合并）'],['two','两场不同（在 14:35 切开）']], 'one')}`;
   openSheet(inner + `<div class="row2"><button class="btn ghost" data-a="sheetclose">取消</button><button class="btn" data-a="cardsave">确认修改</button></div>`);
 }
@@ -857,7 +857,7 @@ function saveCardEdit(){
   if(c.type === 'speaker') val = selected('v') || '王先生';
   else if(c.type === 'noun'){ const f = $('#fv').value.trim(); val = f || selected('v') || '晨光科技'; }
   else if(c.type === 'todo') val = {text:$('#fv').value.trim() || '把首页截图传给林小姐', due:selected('due') || ''};
-  else if(c.type === 'decision') val = $('#fv').value.trim() || '报价先给 3% 加延长保固';
+  else if(c.type === 'decision') val = $('#fv').value.trim() || '报价先给 3% 加延长保修';
   else val = selected('v');
   closeSheet();
   if(curCard() && curCard().id === c.id) flyOut('edit', val); else { applyCard(c.id, 'edit', val); render(); }
