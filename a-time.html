@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OneOnly Mic 示范｜思路 A：时间方向（M 的版本）</title>
+<meta name="claude:search" content="OneOnly Mic 手机 App 思路 A 的可点击示范：依时间方向分成时间轴、任务、AI、记忆四个分页。首页时间轴可切日周月，左侧窄条显示各设备录音与转写状态，右上角小点显示设备连接。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#4F6BED;--pl:#EEF1FE;--g:#22A06B;--gl:#E6F5EE;--gr:#9AA1AE;--o:#E8913A;--ol:#FDF1E5;--r:#D94F4F;--rl:#FBEAEA;--bg:#F5F6F8;--tx:#1E2330;--sub:#6B7280;--ln:#E7E9EE;--card:#fff}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;background:#E9EBF0;color:var(--tx);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 0 48px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font:inherit;color:inherit}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.tag{font-size:13px;font-weight:600;background:#fff;border:1px solid var(--ln);padding:5px 12px;border-radius:99px}
+.infobtn{font-size:13px;color:var(--p);background:#fff;border:1px solid #cdd5fb;padding:5px 12px;border-radius:99px}
+.phone{width:390px;height:844px;border-radius:46px;box-shadow:0 0 0 10px #16181d,0 24px 60px rgba(0,0,0,.28);overflow:hidden;position:relative;background:var(--bg);flex:0 0 auto}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.sbar{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-size:14px;font-weight:600;background:var(--bg)}
+.sbar .sr{display:flex;gap:6px;align-items:center}
+.batt{width:24px;height:11px;border:1.5px solid #333;border-radius:3px;position:relative}
+.batt::after{content:'';position:absolute;left:1px;top:1px;bottom:1px;width:70%;background:#333;border-radius:1px}
+.main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:24px}
+.tabbar{height:80px;flex:0 0 80px;display:flex;background:rgba(255,255,255,.97);border-top:1px solid var(--ln);padding-bottom:20px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--gr)}
+.tabbar button.on{color:var(--p);font-weight:600}
+.tabbar svg{width:24px;height:24px}
+#pages{position:absolute;top:44px;left:0;right:0;bottom:0;z-index:20;display:none}
+#pages.show{display:block}
+.page{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column}
+.page.enter{animation:slin .24s ease}
+@keyframes slin{from{transform:translateX(100%)}to{transform:none}}
+#ov{position:absolute;inset:0;z-index:40;display:none}
+#ov.show{display:block}
+.bd{position:absolute;inset:0;background:rgba(20,24,35,.35);animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.18);max-height:86%;overflow-y:auto}
+.sheet.bottom{bottom:0;border-radius:22px 22px 0 0;animation:up .25s ease;padding-bottom:28px}
+.sheet.top{top:0;border-radius:0 0 22px 22px;animation:dn .25s ease;padding-top:44px}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes dn{from{transform:translateY(-100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:#D8DBE2;margin:8px auto 4px}
+.shh{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 6px}
+.shh h3{font-size:17px}
+.shh button{color:var(--p);font-weight:600;font-size:15px}
+.modal{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-50%);background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .2s}
+@keyframes pop{from{opacity:0;transform:translateY(-46%)}}
+#toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:rgba(30,35,48,.92);color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:320px;text-align:center}
+#toast.show{opacity:1}
+#tip{position:absolute;z-index:55;background:#1E2330;color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;display:none;white-space:nowrap;pointer-events:none}
+#tip::before{content:'';position:absolute;left:-5px;top:9px;border:5px solid transparent;border-left:0;border-right-color:#1E2330}
+.links{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+.links a{font-size:12.5px;color:var(--sub);text-decoration:none;background:#fff;border:1px solid var(--ln);padding:5px 10px;border-radius:8px}
+.links a.cur{color:var(--p);border-color:#bfc9f8;font-weight:600}
+.fict{position:fixed;right:10px;bottom:8px;font-size:11px;color:#8a909c;z-index:5}
+.info{position:fixed;inset:0;background:rgba(20,24,35,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.info.hidden{display:none}
+.infocard{background:#fff;border-radius:18px;max-width:440px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.infocard h2{font-size:17px;margin-bottom:10px}
+.infocard ol{padding-left:20px;font-size:14px;line-height:1.7;color:#333}
+.infocard li{margin-bottom:4px}
+.infocard .ib{margin-top:14px;text-align:right}
+.infocard .ib button{background:var(--p);color:#fff;padding:8px 18px;border-radius:10px;font-weight:600}
+/* common */
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:99px;background:#F0F2F5;color:#4a5160;white-space:nowrap}
+.chip i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--gl);color:var(--g)}
+.b-ai{background:var(--ol);color:#C26F1E}
+.b-mine{background:var(--pl);color:var(--p)}
+.b-theirs{background:#F1ECFD;color:#7350D6}
+.b-self{background:#F0F2F5;color:#5b6270}
+.btn{padding:6px 12px;border-radius:9px;font-size:13px;font-weight:600;background:#F0F2F5}
+.btn.pri{background:var(--p);color:#fff}
+.btn.ghost{background:none;color:var(--sub)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.sec-t{font-size:13px;font-weight:700;color:var(--sub);padding:16px 18px 8px;display:flex;align-items:center;gap:8px}
+.sec-t .cnt{font-weight:500;color:var(--gr)}
+.empty{padding:30px 24px;text-align:center;color:var(--gr);font-size:14px;line-height:1.7}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(20,24,35,.05);border:1px solid #EDEFF3}
+.hd{padding:4px 18px 10px}
+.hd h1{font-size:26px;font-weight:800;letter-spacing:.5px}
+.hd .sub{font-size:13px;color:var(--sub);margin-top:2px}
+.sw{width:36px;height:21px;border-radius:99px;background:#D5D9E0;position:relative;display:inline-block;transition:background .2s;flex:0 0 auto}
+.sw i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}
+.sw.on{background:var(--p)}
+.sw.on i{left:17px}
+.tgl{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub)}
+.seg{display:inline-flex;background:#E9EBF0;border-radius:10px;padding:2px}
+.seg button{padding:5px 16px;font-size:13px;border-radius:8px;color:var(--sub);font-weight:600}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+/* device pill */
+.devpill{display:flex;gap:5px;align-items:center;background:#fff;border:1px solid var(--ln);border-radius:99px;padding:7px 10px;box-shadow:0 2px 8px rgba(20,24,35,.06)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.st-on{background:var(--g)}.st-off{background:var(--gr)}.st-alert{background:var(--r)}
+.st-xfer{background:var(--o);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+/* timeline header */
+.tlhead{position:sticky;top:0;z-index:5;background:rgba(245,246,248,.96);backdrop-filter:blur(8px);padding:4px 14px 8px}
+.r1,.r2{display:flex;align-items:center;gap:8px}
+.r2{margin-top:8px}
+.datebtn{font-size:21px;font-weight:800;display:flex;align-items:center;gap:4px}
+.datebtn .car{font-size:12px;color:var(--gr)}
+.todaybtn{font-size:12.5px;font-weight:600;color:var(--p);background:var(--pl);padding:4px 10px;border-radius:99px}
+.todaybtn.dim{opacity:.45}
+.revbar{margin:6px 14px 2px;display:flex;align-items:center;gap:8px;background:#FFF7EC;border:1px solid #F6DDBB;color:#9A5A14;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;width:calc(100% - 28px);text-align:left}
+.revbar.done{background:var(--gl);border-color:#C3E6D4;color:var(--g)}
+.revbar .dot{background:var(--o)}
+/* prep cards */
+.prepwrap{display:flex;gap:10px;overflow-x:auto;padding:0 14px 4px;scroll-snap-type:x mandatory}
+.prepwrap::-webkit-scrollbar{display:none}
+.prep{flex:0 0 300px;scroll-snap-align:start;padding:12px 14px;background:linear-gradient(180deg,#F4F6FF,#fff);border:1px solid #DDE3FB;border-radius:14px}
+.prep .ph{display:flex;align-items:baseline;gap:8px}
+.prep .when{font-size:12px;font-weight:700;color:var(--p);background:#fff;border:1px solid #D4DBFA;padding:1px 7px;border-radius:6px}
+.prep .ttl{font-size:15px;font-weight:700}
+.prep .who{font-size:12px;color:var(--sub);margin:3px 0 6px}
+.prep .brief{font-size:13px;line-height:1.55;color:#363c4a}
+.prep .open{font-size:12.5px;margin-top:7px;line-height:1.55;color:#4a5160}
+.prep .open b{color:#C26F1E;font-weight:700}
+.prep .pa{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+/* legend */
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 18px 8px;font-size:11px;color:var(--sub)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.lg{width:9px;height:12px;border-radius:2px;display:inline-block}
+/* timeline rows */
+.tl{position:relative}
+.row{display:flex;position:relative}
+.strip{width:25px;flex:0 0 25px;position:relative;margin-left:8px;background-image:linear-gradient(#E1E4EA,#E1E4EA),linear-gradient(#E1E4EA,#E1E4EA),linear-gradient(#E1E4EA,#E1E4EA),linear-gradient(#E1E4EA,#E1E4EA);background-size:1px 100%;background-repeat:no-repeat;background-position:3.5px 0,9px 0,14.5px 0,20px 0}
+.band{position:absolute;top:2px;bottom:12px;width:4px;border-radius:2px;cursor:pointer}
+.band::after{content:'';position:absolute;left:-1px;right:-1px;top:0;bottom:0}
+.rowc{flex:1;min-width:0;padding:0 14px 10px 6px}
+.scard{padding:11px 13px;cursor:pointer}
+.scard .ch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.time{font-size:12.5px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.scard .ttl{font-size:15.5px;font-weight:700;margin:4px 0 4px}
+.pts{list-style:none;font-size:13px;color:#3b4150;line-height:1.55}
+.pts li{position:relative;padding-left:11px}
+.pts li::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:#B5BBC6}
+.cf{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.pchip{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--pl);color:var(--p);font-weight:600}
+.mk{font-size:11.5px;color:#C26F1E;font-weight:600}
+.skel{padding:11px 13px;background:#F1F2F5;border:1px solid #E5E7EC;cursor:pointer}
+.skel .sk{height:9px;border-radius:5px;background:linear-gradient(90deg,#E3E5EA 25%,#ECEEF1 50%,#E3E5EA 75%);background-size:200% 100%;animation:sh 1.3s infinite;margin-top:7px}
+@keyframes sh{to{background-position:-200% 0}}
+.skel .stt{font-size:13px;font-weight:700;color:#7c8391;margin-top:4px;display:flex;align-items:center;gap:6px}
+.pend{padding:11px 13px;background:#fff;border:1.5px dashed #D3D7DF;cursor:pointer}
+.pend .stt{font-size:13px;color:var(--sub);margin-top:4px}
+.gaprow .rowc{padding-bottom:6px;font-size:11.5px;color:#A6ACB7;display:flex;align-items:center;min-height:24px}
+.nowrow .rowc{padding-bottom:8px;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--r)}
+.nowrow .rowc::after{content:'';flex:1;height:1px;background:#F0B7B7}
+/* week */
+.wsec{padding:4px 14px}
+.wrow{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:6px;cursor:pointer;width:100%;text-align:left}
+.wrow.fut{opacity:.55}
+.wrow.sel{border-color:#BFC9F8}
+.wdate{width:38px;text-align:center;flex:0 0 38px}
+.wdate b{display:block;font-size:19px;line-height:1.1}
+.wdate span{font-size:11px;color:var(--sub)}
+.wrow.today .wdate b{color:var(--p)}
+.wm{flex:1;min-width:0}
+.wsum{font-size:13.5px;line-height:1.45;color:#2b3140;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wdev{display:flex;gap:4px;margin-top:5px;align-items:center}
+.wdev i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.wc{font-size:12px;color:var(--sub);white-space:nowrap}
+/* month */
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:0 14px}
+.mw{text-align:center;font-size:11px;color:var(--gr);padding:4px 0}
+.mc{aspect-ratio:1;border-radius:9px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ECEEF2;color:#555c6a;position:relative}
+.mc.empty{background:none}
+.mc.fut{background:#fff;border:1px dashed #DADDE3;color:#B3B8C2}
+.mc.tod{box-shadow:0 0 0 2px var(--p) inset}
+.mc .n{font-size:9.5px;font-weight:500;opacity:.85}
+.mc.dots{background:#fff;border:1px solid #EEF0F3}
+.mc.dots .dd{width:5px;height:5px;border-radius:50%;background:var(--p);margin-top:3px}
+.mc.dots.sel{background:var(--p);color:#fff}
+.mc.dots.sel .dd{background:#fff}
+.mc .ev{position:absolute;bottom:4px;width:14px;height:2px;border-radius:1px;background:var(--o)}
+.heatleg{display:flex;align-items:center;gap:4px;justify-content:flex-end;padding:10px 16px;font-size:11px;color:var(--sub)}
+.heatleg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.msum{margin:6px 14px;padding:12px 14px;font-size:13.5px;line-height:1.7}
+/* review stack */
+.rvwrap{position:relative;height:300px;margin:8px 18px 0}
+.rv{position:absolute;left:0;right:0;top:0;padding:18px;border-radius:18px;background:#fff;border:1px solid #E6E8EE;box-shadow:0 6px 20px rgba(20,24,35,.08);min-height:230px}
+.rv.b1{transform:translateY(12px) scale(.95);opacity:.7;z-index:1}
+.rv.b2{transform:translateY(24px) scale(.9);opacity:.45;z-index:0}
+.rv.f{z-index:2;animation:pop .2s}
+.rv .rt{font-size:12px;font-weight:700;color:#C26F1E}
+.rv .rq{font-size:18px;font-weight:700;margin:8px 0;line-height:1.4}
+.rv .rc{font-size:13px;color:var(--sub);line-height:1.6}
+.rv .ra{display:flex;gap:8px;margin-top:16px}
+.rv .ra button{flex:1;padding:10px 0;border-radius:11px;font-weight:700;font-size:14px;background:#F0F2F5}
+.rv .ra .yes{background:var(--g);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.opts button{padding:6px 12px;border-radius:99px;border:1px solid #D4D9E2;font-size:13px;background:#fff}
+.rvprog{text-align:center;font-size:12px;color:var(--gr);margin-top:6px}
+/* device panel */
+.drow{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid #F0F1F4;align-items:flex-start}
+.dsw{width:6px;align-self:stretch;border-radius:3px}
+.dname{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.dmeta{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.6}
+.prog{height:6px;border-radius:3px;background:#ECEEF2;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--o);border-radius:3px}
+.prog.stripe i{background:repeating-linear-gradient(135deg,#8E6BE8 0 6px,#B39CF0 6px 12px);background-size:17px 100%;animation:mv 1s linear infinite}
+@keyframes mv{to{background-position:17px 0}}
+.qrow{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13.5px}
+.qrow .qs{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.macline{margin:10px 18px 4px;padding:10px 12px;background:var(--gl);border-radius:10px;font-size:13.5px;color:#1c7a53;display:flex;align-items:center;gap:8px;font-weight:600}
+/* pages */
+.phead{display:flex;align-items:center;gap:6px;padding:4px 8px 8px;background:var(--bg)}
+.back{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--p)}
+.back svg{width:22px;height:22px}
+.pt{flex:1;min-width:0}
+.pt .t1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .t2{font-size:12px;color:var(--sub);margin-top:1px}
+.more{width:36px;height:36px;border-radius:50%;font-size:20px;font-weight:700;color:var(--sub)}
+.ptabs{display:flex;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--bg)}
+.ptabs button{flex:1;padding:10px 0;font-size:14px;color:var(--sub);font-weight:600;border-bottom:2.5px solid transparent}
+.ptabs button.on{color:var(--p);border-bottom-color:var(--p)}
+.pbody{flex:1;overflow-y:auto;position:relative;padding-bottom:20px}
+.line{display:flex;gap:10px;padding:10px 12px 10px 16px;border-radius:12px;margin:2px 8px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .2s}
+.line .lt{font-size:12px;color:var(--gr);width:38px;flex:0 0 38px;padding-top:2px;font-variant-numeric:tabular-nums}
+.line .lb{flex:1;min-width:0}
+.line .ls{font-size:12px;font-weight:700;margin-bottom:2px}
+.line .lx{font-size:15px;line-height:1.55}
+.line .lm{width:28px;height:28px;border-radius:50%;color:var(--gr);font-weight:700;flex:0 0 28px}
+.line.hl{background:var(--pl)}
+.line.hl .lt{color:var(--p);font-weight:700}
+.line.flash{animation:flash 1.4s}
+@keyframes flash{0%,40%{background:#DCE3FD}}
+.line .mkd{font-size:10.5px;color:#C26F1E;font-weight:700;margin-left:6px}
+.player{flex:0 0 auto;background:#fff;border-top:1px solid var(--ln);padding:10px 16px 26px;display:flex;align-items:center;gap:12px}
+.plb{width:42px;height:42px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 42px}
+.plb svg{width:18px;height:18px}
+.plm{flex:1;min-width:0}
+.pbar{height:6px;border-radius:3px;background:#E6E8EE;position:relative;cursor:pointer}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--p);border-radius:3px}
+.pbar i::after{content:'';position:absolute;right:-6px;top:-4px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ptime{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums}
+.spd{font-size:13px;font-weight:700;color:var(--p);background:var(--pl);padding:5px 9px;border-radius:8px}
+.blk{margin:12px 14px;padding:14px}
+.blk h4{font-size:13px;color:var(--sub);margin-bottom:8px;font-weight:700;display:flex;align-items:center;gap:6px}
+.blk p{font-size:14.5px;line-height:1.7}
+.lrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F1F2F5;font-size:14px}
+.lrow:first-of-type{border-top:0}
+.srclink{font-size:12px;color:var(--p);text-align:left;display:inline-block;margin-top:3px}
+.status-blk{margin:20px 16px;padding:20px;text-align:center;color:var(--sub);font-size:14px;line-height:1.7}
+/* tasks */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 14px 8px}
+.chips::-webkit-scrollbar{display:none}
+.fchip{padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--ln);white-space:nowrap;color:#4a5160}
+.fchip.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.tgroup{margin:0 14px 4px}
+.titem{display:flex;gap:11px;padding:12px 13px;margin-bottom:7px;align-items:flex-start}
+.titem.sugg{border:1.5px dashed #D8DCE4;background:#FCFCFD;box-shadow:none}
+.cbx{width:22px;height:22px;border-radius:50%;border:2px solid #C5CAD3;flex:0 0 22px;margin-top:1px;display:flex;align-items:center;justify-content:center;color:#fff}
+.cbx svg{width:13px;height:13px}
+.cbx.on{background:var(--g);border-color:var(--g)}
+.tb{flex:1;min-width:0}
+.tt{font-size:15px;font-weight:600;line-height:1.4}
+.titem.done .tt{color:var(--gr);text-decoration:line-through}
+.tm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px;font-size:12px;color:var(--sub)}
+.tq{font-size:12.5px;color:#6b7280;margin-top:4px;line-height:1.5}
+.ta{display:flex;gap:6px;margin-top:8px}
+.sparkle{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--ol);color:#C26F1E;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:1px}
+/* ai */
+.aiv{position:absolute;inset:0;display:flex;flex-direction:column}
+.aihead{padding:4px 18px 6px;display:flex;align-items:flex-start;gap:8px}
+.aihead h1{font-size:26px;font-weight:800}
+.macst{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px;margin-top:3px}
+.aiscroll{flex:1;overflow-y:auto;padding:4px 0 16px}
+.exq{display:block;width:calc(100% - 28px);margin:0 14px 8px;text-align:left;padding:12px 14px;font-size:14.5px;font-weight:600;color:#2b3140}
+.exq small{display:block;font-weight:500;color:var(--gr);font-size:12px;margin-top:2px}
+.qb{margin:10px 14px 4px auto;max-width:78%;background:var(--p);color:#fff;padding:10px 13px;border-radius:16px 16px 4px 16px;font-size:14.5px;line-height:1.5;width:fit-content}
+.qb small{display:block;font-size:11px;opacity:.8;margin-top:3px}
+.ab{margin:6px 40px 4px 14px;background:#fff;border:1px solid #EAECF0;padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:14.5px;line-height:1.65}
+.ab .from{font-size:11px;color:var(--gr);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.wait{display:inline-flex;align-items:center;gap:5px;background:#F0F2F5;color:#5b6270;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin-bottom:6px}
+.cite{display:block;width:100%;text-align:left;margin-top:8px;padding:9px 11px;border-radius:11px;background:#F6F7FA;border:1px solid #E8EAEF}
+.cite .cm{font-size:11.5px;color:var(--p);font-weight:700}
+.cite .cx{font-size:13px;line-height:1.5;margin-top:2px;color:#363c4a}
+.thinking i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gr);margin-right:3px;animation:blink 1s infinite}
+.thinking i:nth-child(2){animation-delay:.2s}.thinking i:nth-child(3){animation-delay:.4s}
+.aiin{position:relative;flex:0 0 auto;padding:8px 12px 10px;background:var(--bg);border-top:1px solid var(--ln)}
+.inrow{display:flex;gap:8px;align-items:center}
+.inrow input{flex:1;height:42px;border-radius:21px;border:1px solid #D9DDE4;background:#fff;padding:0 16px;font-size:15px;outline:none}
+.inrow input:focus{border-color:var(--p)}
+.send{width:42px;height:42px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center}
+.send svg{width:18px;height:18px}
+#aiLive{position:absolute;left:10px;right:10px;bottom:100%;margin-bottom:6px;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(20,24,35,.16);max-height:330px;overflow-y:auto;display:none;border:1px solid #E6E8EE}
+#aiLive.show{display:block}
+.lvh{font-size:12px;font-weight:700;color:var(--sub);padding:10px 14px 4px;display:flex;justify-content:space-between}
+.lv{display:block;width:100%;text-align:left;padding:8px 14px;border-top:1px solid #F2F3F6}
+.lv .lvm{font-size:11.5px;color:var(--gr)}
+.lv .lvx{font-size:13.5px;line-height:1.5;margin-top:1px}
+mark{background:#FFE7A8;color:inherit;border-radius:2px;padding:0 1px}
+.scopechip{padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600;background:#fff;border:1px solid var(--ln);white-space:nowrap;color:#4a5160}
+.scopechip.on{background:var(--pl);border-color:#C7D0FA;color:var(--p)}
+.olist button{display:flex;width:100%;padding:13px 20px;font-size:15px;border-top:1px solid #F1F2F5;align-items:center}
+.olist button.on{color:var(--p);font-weight:700}
+/* memory */
+.mitem{display:flex;align-items:center;gap:12px;padding:12px 13px;margin:0 14px 7px;width:calc(100% - 28px);text-align:left}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex:0 0 40px}
+.mb{flex:1;min-width:0}
+.mn{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.ms{font-size:12.5px;color:var(--sub);margin-top:2px}
+.fact{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #F1F2F5;font-size:14px}
+.fact:first-of-type{border-top:0}
+.fact .fx{flex:1;line-height:1.5}
+.hero{display:flex;align-items:center;gap:14px;padding:6px 18px 6px}
+.hero .av{width:58px;height:58px;flex:0 0 58px;font-size:22px}
+.hero h2{font-size:22px}
+.mtl{position:relative;padding-left:16px}
+.mtl::before{content:'';position:absolute;left:4px;top:4px;bottom:4px;width:2px;background:#E3E6EC}
+.mtl .mi{position:relative;padding:6px 0;cursor:pointer;width:100%;text-align:left;display:block}
+.mtl .mi::before{content:'';position:absolute;left:-16px;top:12px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--p)}
+.mtl .md{font-size:11.5px;color:var(--gr);font-weight:700}
+.mtl .mt{font-size:14px;font-weight:600}
+.notice{margin:2px 14px 10px;padding:9px 12px;border-radius:10px;background:var(--ol);color:#9A5A14;font-size:12.5px;line-height:1.5}
+.edrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.edrow input,.edrow select{flex:1;min-width:0;height:38px;border:1px solid #D9DDE4;border-radius:10px;padding:0 10px;font-size:14px;background:#fff}
+.mq{font-size:14px;line-height:1.6;background:#F6F7FA;border-radius:10px;padding:10px 12px;margin-top:8px}
+.mbtns{display:flex;gap:8px;margin-top:16px}
+.mbtns button{flex:1;padding:11px 0;border-radius:11px;font-weight:700;font-size:14px;background:#F0F2F5}
+.mbtns .pri{background:var(--p);color:#fff}
+.hint{font-size:12px;color:var(--gr);margin-top:8px;line-height:1.5}
+.act button{display:block;width:100%;padding:15px 20px;font-size:15.5px;text-align:left;border-top:1px solid #F1F2F5}
+.act button small{display:block;font-size:12px;color:var(--gr);margin-top:2px}
+@media (max-width:500px){
+ body{padding:0;background:var(--bg)}
+ .topbar{margin:0;width:100%;padding:3px 10px;justify-content:space-between;height:32px;background:#fff;border-bottom:1px solid var(--ln)}
+ .tag,.infobtn{font-size:11.5px;padding:3px 9px}
+ .phone{width:100vw;height:calc(100vh - 32px);height:calc(100dvh - 32px);border-radius:0;box-shadow:none}
+ .links{padding:0 10px}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><span class="tag">思路 A：时间方向（M 的版本）</span><button class="infobtn" data-a="info">ⓘ 思路</button></div>
+<div class="phone"><div class="screen" id="screen">
+  <div class="sbar"><span>16:40</span><span class="sr"><span style="font-size:11px">5G</span><span class="batt"></span></span></div>
+  <div class="main" id="main"></div>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div id="pages"></div>
+  <div id="ov"></div>
+  <div id="tip"></div>
+  <div id="toast"></div>
+</div></div>
+<nav class="links">
+  <a href="index.html">总览 index</a>
+  <a href="a-time.html" class="cur">A 时间方向</a>
+  <a href="f-confirm.html">F 确认优先</a>
+  <a href="b-jobs.html">B 任务导向</a>
+  <a href="c-objects.html">C 物件导向</a>
+  <a href="d-frequency.html">D 使用频率</a>
+  <a href="e-interaction.html">E 互动方式</a>
+</nav>
+<div class="fict">示范资料皆为虚构</div>
+<div class="info hidden" id="info" data-a="infoclose">
+  <div class="infocard" data-a="noop">
+    <h2>思路 A：时间方向（M 的版本）</h2>
+    <ol>
+      <li>出发点：每一段录音都发生在某个时刻，所以「时间」是最自然的主轴。</li>
+      <li>分页照时间方向排：<b>时间轴</b>＝过去发生了什么；<b>任务</b>＝未来要做什么；<b>AI</b>＝现在想知道什么；<b>记忆</b>＝跨时间留下来的人、专案、决定。</li>
+      <li>首页就是时间轴，可切「日／周／月」缩放；左侧 25px 窄条一眼看出哪台设备在何时录、处理到哪一步。</li>
+      <li>设备不再占一页，收成右上角的小圆点；行程快到时，时间轴顶端先出现「准备卡」（过去谈过什么、谁答应了什么）。</li>
+      <li>可选的「待确认列」：把 AI 不确定的事收成一条细列，不打断时间轴（预设关闭，可在首页开启比较）。</li>
+    </ol>
+    <div class="ib"><button data-a="infoclose">知道了</button></div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ---------- data ---------- */
+const TODAY='2026-12-23';
+const NOWT='16:40';
+const DEV={
+  r7:{name:'录音卡 R7',short:'R7',color:'#4F6BED',status:'on',battery:72,pending:0,lastSync:'16:32',lane:0},
+  bean:{name:'录音豆',short:'录音豆',color:'#8E6BE8',status:'xfer',battery:45,pending:2,progress:60,lastSync:'传输中',lane:1},
+  watch:{name:'手表',short:'手表',color:'#1FA5A0',status:'alert',battery:18,pending:0,lastSync:'11:02',note:'离线・电量低，请充电后连接',lane:2},
+  phone:{name:'手机',short:'手机',color:'#E8913A',status:'on',battery:null,pending:0,lastSync:'即时',lane:3}
+};
+const DEVORDER=['r7','bean','watch','phone'];
+const LANEX=[2,7.5,13,18.5];
+const STTXT={on:'已连接',off:'离线',xfer:'传输中',alert:'离线・需要处理'};
+const STCOL={on:'#22A06B',off:'#9AA1AE',xfer:'#E8913A',alert:'#D94F4F'};
+
+const PEOPLE={
+  wang:{name:'王先生',role:'客户・晨光科技采购',c:true,color:'#4F6BED',voice:14,voiceC:true,
+    facts:[{x:'晨光科技的采购窗口',c:true},{x:'今年有预算上限，对单价敏感',c:false},{x:'很在意资料不上云',c:false}],
+    theirs:[{x:'收到周五版本的报价后回复',sc:'s4',li:5,c:false}]},
+  lin:{name:'林小姐',role:'同事・设计',c:true,color:'#8E6BE8',voice:22,voiceC:true,
+    facts:[{x:'负责 OneOnly Mic App 介面设计',c:true},{x:'偏好简洁、页面少的设计',c:false}],theirs:[]},
+  chen:{name:'陈经理',role:'主管',c:true,color:'#1FA5A0',voice:31,voiceC:true,
+    facts:[{x:'决定报价的折扣上限',c:true},{x:'一月前要看到 App 改版时程',c:true}],theirs:[]},
+  azhe:{name:'阿哲',role:'朋友',c:false,color:'#E8913A',voice:3,voiceC:false,
+    facts:[{x:'喜欢吃烧肉',c:false},{x:'负责约年末聚餐',c:false}],theirs:[{x:'约好年末聚餐（已约今天 18:30）',sc:'q5',li:0,c:true}]},
+  mom:{name:'妈妈',role:'家人・手机通话',c:true,color:'#D94F4F',voice:9,voiceC:true,
+    facts:[{x:'生日在月底',c:false},{x:'想简单吃个饭庆生',c:false}],theirs:[]}
+};
+const NAME2ID={};Object.keys(PEOPLE).forEach(k=>NAME2ID[PEOPLE[k].name]=k);
+const PROJ={
+  quote:{name:'晨光科技报价',desc:'客户：王先生（晨光科技）',c:true},
+  app:{name:'OneOnly Mic App 改版',desc:'和林小姐、陈经理',c:true},
+  party:{name:'年末聚餐',desc:'今天 18:30・阿哲、林小姐',c:false}
+};
+const L=(t,sp,x,mk)=>({t,sp,x,mk:!!mk});
+const SCLIST=[
+ {id:'s1',date:'2026-12-23',start:'09:10',end:'09:40',title:'通勤随口备忘',short:'通勤备忘',type:'备忘',dev:['phone'],st:'done',people:['我'],project:'app',
+  points:['想到首页可以用时间轴','记得买妈妈的生日礼物'],sum:'通勤时的口述备忘：首页的新想法（直接用时间轴），以及提醒自己买妈妈的生日礼物。',
+  tr:[L('09:12','我','刚刚想到，首页也许可以直接用时间轴，一天发生什么一眼就看到。'),L('09:20','我','还有，记得买妈妈的生日礼物，这周末前要买好。'),L('09:31','我','围巾或是保温杯，再想一下。')]},
+ {id:'s2',date:'2026-12-23',start:'10:00',end:'11:05',title:'和王先生的报价会议',short:'报价会议',type:'会议',dev:['r7'],st:'done',people:['王先生','我'],project:'quote',
+  points:['王先生希望单价降 5%，周五前要新报价','决定先给 3% 加延长保固'],sum:'王先生希望单价再降 5%。你表示 5% 有困难，提出先以 3% 加延长保固规划；王先生同意，要求周五前收到新报价。',
+  tr:[L('10:02','王先生','今天主要想谈一下新的报价。'),L('10:03','我','好的，上次的方案您觉得哪里需要调整？'),L('10:05','王先生','单价的部分，我们希望可以再降 5%。',1),L('10:06','我','5% 有点困难，我们内部要再评估。'),L('10:12','王先生','如果有延长保固，我们也可以考虑。'),L('10:15','我','那我们先以 3% 加延长保固来规划看看。'),L('10:24','王先生','可以，周五前给我新的报价可以吗？',1),L('10:25','我','没问题，周五前寄给您。')]},
+ {id:'s3',date:'2026-12-23',start:'11:30',end:'12:00',title:'和林小姐讨论 App 首页',short:'App 首页讨论',type:'讨论',dev:['bean'],st:'done',people:['林小姐','我'],project:'app',
+  points:['林小姐建议设备状态改成右上角小点','时间轴左侧加窄条'],sum:'林小姐建议设备状态不必占一页，改成右上角小点；时间轴左侧加窄条，看哪台设备在录、转写完没有。',
+  tr:[L('11:32','林小姐','设备状态放一整页有点浪费，改成右上角几个小点就好。'),L('11:36','我','点开再看详细，对吧？'),L('11:38','林小姐','对，然后时间轴左边加一条窄条，看哪台设备在录。'),L('11:45','我','好，我把首页截图传给你看看。'),L('11:52','林小姐','转写完的跟还没完的，也可以用样式区分。')]},
+ {id:'s4',date:'2026-12-23',start:'14:00',end:'15:10',title:'晨光科技技术说明',short:'技术说明',type:'会议',dev:['r7','bean'],st:'done',people:['王先生','陈经理','我'],project:'quote',
+  points:['对方 IT 担心资料上云','强调全部在本地 Mac 处理是卖点'],sum:'对方 IT 担心资料上云；你们说明所有录音都在客户自己的 Mac 本地处理。王先生希望报价单写清楚这点。陈经理会确认折扣上限。（录音卡 R7 与录音豆同时录，已合并）',
+  tr:[L('14:03','陈经理','辰光科技这边今天主要想了解系统架构。'),L('14:10','王先生','我们 IT 比较担心的是资料会不会上云。'),L('14:12','我','所有录音都在您们自己的 Mac 上处理，不会上传云端。'),L('14:20','王先生','这点很重要，报价单上可以写清楚吗？'),L('14:35','陈经理','折扣上限我回去确认一下，明天跟你说。'),L('14:50','王先生','好，那报价就等你们周五的版本。')]},
+ {id:'s5',date:'2026-12-23',start:'15:20',end:'16:05',title:'产品周会',short:'产品周会',type:'会议',dev:['bean'],st:'proc',people:[],points:[]},
+ {id:'s6',date:'2026-12-23',start:'16:10',end:'16:30',title:'随口备忘',short:'随口备忘',type:'备忘',dev:['watch'],st:'pend',people:[],points:[]},
+ {id:'p1',date:'2026-12-22',start:'10:00',end:'10:30',title:'和陈经理一对一',short:'一对一',type:'会议',dev:['r7'],st:'done',people:['陈经理','我'],project:'app',
+  points:['陈经理希望一月前看到 App 改版时程','年终考核下周再约时间'],sum:'一对一：App 改版时程一月前要交给陈经理；年终考核下周另约。',
+  tr:[L('10:05','陈经理','App 改版的时程，一月前让我看到。'),L('10:20','我','好，我整理首页的新方向给您。'),L('10:26','陈经理','年终考核我们下周再约时间。')]},
+ {id:'p3',date:'2026-12-22',start:'20:00',end:'20:20',title:'和妈妈通话',short:'和妈妈通话',type:'通话',dev:['phone'],st:'done',people:['妈妈','我'],
+  points:['妈妈说月底生日简单吃个饭就好','提醒天冷多穿一点'],sum:'和妈妈通话：月底生日想简单吃个饭；提醒你天冷注意保暖。',
+  tr:[L('20:03','妈妈','月底生日就简单吃个饭就好。'),L('20:12','妈妈','天气冷，记得多穿一点。'),L('20:15','我','好，我周末再打给你。')]},
+ {id:'p2',date:'2026-12-22',start:'21:00',end:'21:15',title:'读书笔记口述',short:'读书笔记',type:'备忘',dev:['phone'],st:'done',people:['我'],
+  points:['环境设计比意志力更重要'],sum:'读书笔记：环境设计比意志力更重要。',
+  tr:[L('21:02','我','今天读到，环境设计比意志力更重要。'),L('21:09','我','把要做的事放在看得到的地方。')]},
+ {id:'q1',date:'2026-12-19',start:'09:30',end:'09:50',title:'读书笔记口述',short:'读书笔记',type:'备忘',dev:['phone'],st:'done',people:['我'],
+  points:['好习惯要让它容易开始'],sum:'读书笔记：好习惯要让它容易开始。',tr:[L('09:35','我','好的习惯要让它很容易开始。')]},
+ {id:'q2',date:'2026-12-19',start:'11:00',end:'11:40',title:'和林小姐线上看设计稿',short:'看设计稿',type:'讨论',dev:['bean'],st:'done',people:['林小姐','我'],project:'app',
+  points:['设计稿第二版改了配色','时间轴那页方向不错'],sum:'和林小姐看设计稿第二版：配色调整，时间轴页方向不错。',
+  tr:[L('11:05','林小姐','设计稿第二版我改了配色。'),L('11:20','我','时间轴那页很好，可以再往这个方向走。')]},
+ {id:'q3',date:'2026-12-19',start:'13:10',end:'13:20',title:'随口备忘',short:'随口备忘',type:'备忘',dev:['watch'],st:'done',people:['我'],project:'quote',
+  points:['下周要准备王先生的报价'],sum:'提醒自己下周准备王先生的报价。',tr:[L('13:12','我','下周要准备王先生的报价，先问陈经理折扣。')]},
+ {id:'q4',date:'2026-12-19',start:'15:00',end:'15:40',title:'和陈经理电话讨论报价',short:'报价电话',type:'通话',dev:['phone'],st:'done',people:['陈经理','我'],project:'quote',
+  points:['第一版报价照标准价','折扣上限陈经理再确认'],sum:'陈经理指示第一版报价先照标准价，不要一开始就给折扣；折扣上限再确认。',
+  tr:[L('15:05','陈经理','第一版报价先照标准价，不要一开始就给折扣。'),L('15:20','我','如果对方要求降价，上限是多少？'),L('15:22','陈经理','这个我再确认。')]},
+ {id:'q5',date:'2026-12-19',start:'19:30',end:'20:30',title:'和阿哲吃饭聊天',short:'和阿哲吃饭',type:'通话',dev:['phone'],st:'done',people:['阿哲','我'],project:'party',
+  points:['阿哲说年末聚餐他来约，林小姐也会来','想吃烧肉，要你查有没有位子'],sum:'阿哲说年末聚餐由他来约，林小姐也会来；想吃烧肉，请你查一下有没有位子。',
+  tr:[L('19:40','阿哲','年末聚餐我来约，林小姐也会来。'),L('19:55','阿哲','想去吃烧肉，你查一下有没有位子。'),L('20:10','我','好，我再看看。')]},
+ {id:'r1',date:'2026-12-18',start:'10:00',end:'10:50',title:'和王先生第一次会议',short:'和王先生第一次会议',type:'会议',dev:['r7'],st:'done',people:['王先生','我'],project:'quote',
+  points:['王先生提到预算上限','要求下周提供报价'],sum:'第一次会议：王先生提到今年的预算上限，要求下周先提供一版报价。',
+  tr:[L('10:05','王先生','我们今年的预算上限大概就是这个数字。',1),L('10:18','我','了解，我们会在这个范围内规划。'),L('10:32','王先生','下周可以先提供一版报价吗？'),L('10:33','我','可以，下周给您第一版报价。')]},
+ {id:'r2',date:'2026-12-18',start:'14:00',end:'14:30',title:'和林小姐对 App 改版需求',short:'改版需求',type:'讨论',dev:['bean'],st:'done',people:['林小姐','我'],project:'app',
+  points:['改版先从首页开始','设备页资讯太多'],sum:'改版先从首页开始；目前设备页资讯太多。',
+  tr:[L('14:05','林小姐','改版先从首页开始吧。'),L('14:20','我','设备页的资讯太多了，用户不需要一直看。')]},
+ {id:'r3',date:'2026-12-18',start:'18:10',end:'18:20',title:'通勤随口备忘',short:'通勤备忘',type:'备忘',dev:['phone'],st:'done',people:['我'],project:'quote',
+  points:['整理王先生的需求'],sum:'提醒自己整理王先生的需求。',tr:[L('18:12','我','明天记得整理王先生的需求。')]},
+ {id:'r4',date:'2026-12-18',start:'21:00',end:'21:30',title:'读书笔记口述',short:'读书笔记',type:'备忘',dev:['phone'],st:'done',people:['我'],
+  points:['一次只做一件事'],sum:'读书笔记：一次只做一件事。',tr:[L('21:05','我','读书笔记：一次只做一件事，效率反而比较高。')]}
+];
+const SC={};SCLIST.forEach(s=>SC[s.id]=s);
+/* extra fictional days for week/month views */
+const COUNTS={1:2,2:3,3:4,4:2,5:0,6:1,7:3,8:5,9:2,10:4,11:3,12:0,13:1,14:4,15:3,16:6,17:2,20:0,21:2};
+const POOL=[['晨会','会议',['r7']],['随口备忘','备忘',['phone']],['和林小姐讨论设计','讨论',['bean']],['客户电话','通话',['phone']],['读书笔记口述','备忘',['phone']],['和陈经理对进度','会议',['r7']],['散步备忘','备忘',['watch']]];
+const pad=n=>String(n).padStart(2,'0');
+Object.keys(COUNTS).forEach(d=>{const n=COUNTS[d];for(let i=0;i<n;i++){const p=POOL[(+d+i)%POOL.length];const st=9*60+i*150;const id='g'+d+'_'+i;
+  const s={id,date:'2026-12-'+pad(d),start:pad(Math.floor(st/60))+':'+pad(st%60),end:pad(Math.floor((st+30)/60))+':'+pad((st+30)%60),title:p[0],short:p[0],type:p[1],dev:p[2],st:'done',people:['我'],points:['（示范资料，这天只提供概要）'],sum:'（示范资料）这一天的内容只用来呈现周／月检视。',generic:true,
+  tr:[L(pad(Math.floor(st/60))+':'+pad(st%60+2),'我','（示范资料）这一天的逐字稿未提供。')]};SCLIST.push(s);SC[id]=s;}});
+
+let TASKS=[
+ {id:'t1',title:'周五前寄新报价给王先生',kind:'mine',who:'王先生',group:'week',due:'12/25（五）',src:['s2',6],quote:'周五前给我新的报价可以吗？',done:false,c:true},
+ {id:'t2',title:'准备延长保固条款',kind:'mine',who:'王先生',group:'today',due:'明天电话前',src:['s2',5],quote:'那我们先以 3% 加延长保固来规划看看。',done:false,c:true},
+ {id:'t3',title:'陈经理要确认折扣上限',kind:'theirs',who:'陈经理',group:'week',due:'12/24',src:['s4',4],quote:'折扣上限我回去确认一下，明天跟你说。',done:false,c:true},
+ {id:'t4',title:'买妈妈的生日礼物',kind:'self',who:'妈妈',group:'today',due:'周末前',src:['s1',1],quote:'记得买妈妈的生日礼物，这周末前要买好。',done:false,c:true},
+ {id:'t5',title:'App 改版时程交给陈经理',kind:'mine',who:'陈经理',group:'later',due:'一月前',src:['p1',0],quote:'App 改版的时程，一月前让我看到。',done:false,c:true},
+ {id:'t6',title:'提供第一版报价给王先生',kind:'mine',who:'王先生',group:'week',due:'12/22',src:['r1',3],quote:'可以，下周给您第一版报价。',done:true,c:true},
+ {id:'g1',title:'把首页截图传给林小姐',kind:'mine',who:'林小姐',group:'sugg',conf:'中',src:['s3',3],quote:'好，我把首页截图传给你看看。',done:false},
+ {id:'g2',title:'查一下聚餐餐厅',kind:'self',who:'阿哲',group:'sugg',conf:'低',src:['q5',1],quote:'想去吃烧肉，你查一下有没有位子。',done:false}
+];
+const DEC=[
+ {id:'d1',x:'报价先给 3% 加延长保固',sc:'s2',li:5,c:false,proj:'quote'},
+ {id:'d2',x:'首页改成时间轴，设备状态用右上角小点',sc:'s3',li:0,c:true,proj:'app'},
+ {id:'d3',x:'第一版报价照标准价，不先给折扣',sc:'q4',li:0,c:true,proj:'quote'}
+];
+const ME=[{x:'通勤时习惯用手机口述备忘',c:true},{x:'会议大多用录音卡 R7 录',c:false},{x:'正在准备妈妈的生日礼物',c:false},{x:'我的声纹：已确认 126 段样本',c:true}];
+const REV=[
+ {id:'c1',type:'说话人',q:'10:24 这段声音是王先生吗？',ctx:'「可以，周五前给我新的报价可以吗？」・12/23 报价会议',opts:['王先生','陈经理','我','其他人'],sc:'s2',li:6,state:null},
+ {id:'c2',type:'专有名词',q:'「晨光科技」还是「辰光科技」？',ctx:'14:00 技术说明里有 1 处写成「辰光」。按「是」＝统一成「晨光科技」。',opts:['辰光科技','其他写法'],state:null},
+ {id:'c3',type:'待办建议',q:'加入待办：把首页截图传给林小姐？',ctx:'来自 12/23 11:30 和林小姐讨论 App 首页：「好，我把首页截图传给你看看。」',opts:['今天','本周','改文字'],state:null}
+];
+const EVENTS=[
+ {id:'e1',date:'2026-12-23',time:'18:30',when:'今天 18:30',title:'年末聚餐',who:'阿哲、林小姐',
+  brief:'12/19 阿哲说聚餐由他来约，林小姐也会来；想吃烧肉。今天 11:30 你和林小姐刚谈完 App 首页。',
+  open:[['未确认','查一下聚餐餐厅（AI 建议）']],links:[['scene','q5',1,'看原句'],['person','azhe',null,'阿哲'],['person','lin',null,'林小姐']]},
+ {id:'e2',date:'2026-12-24',time:'10:00',when:'明天 10:00',title:'和王先生电话确认报价',who:'王先生',
+  brief:'12/18 王先生提到预算上限；今天上午希望单价降 5%，你提出 3% 加延长保固；下午对方 IT 关心资料不上云。',
+  open:[['你答应','周五前寄新报价、准备延长保固条款'],['陈经理答应','确认折扣上限（未完成）']],links:[['person','wang',null,'王先生'],['scene','s2',5,'看 3% 那句'],['scene','s4',3,'报价单要写清楚']]}
+];
+/* ---------- state ---------- */
+const S={tab:'timeline',view:'day',date:TODAY,review:false,stack:[],ov:null,taskF:'all',memSec:'people',
+  ai:{q:'',offline:false,msgs:[],scope:{time:'全部',person:'全部',project:'全部',type:'全部',device:'全部'}},scroll:{}};
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toMin=t=>{const a=t.split(':');return +a[0]*60+ +a[1]};
+const md=d=>{const a=d.split('-');return (+a[1])+'/'+(+a[2])};
+const WD='日一二三四五六';
+const wd=d=>WD[new Date(d+'T00:00:00').getDay()];
+const dateLabel=d=>{const a=d.split('-');return (+a[1])+'月'+(+a[2])+'日 周'+wd(d)};
+const relDay=d=>d===TODAY?'今天':d==='2026-12-22'?'昨天':md(d);
+const scenesOn=d=>SCLIST.filter(s=>s.date===d).sort((a,b)=>toMin(a.start)-toMin(b.start));
+const dayCount=n=>scenesOn('2026-12-'+pad(n)).length;
+const srcLabel=(sid)=>{const s=SC[sid];return md(s.date)+' '+s.start+' '+s.short};
+const lineSec=(s,i)=>Math.max(0,(toMin(s.tr[i].t)-toMin(s.start))*60);
+const durSec=s=>(toMin(s.end)-toMin(s.start))*60;
+const fmt=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+':'+pad(sec%60)};
+const clockAt=(s,sec)=>{const m=toMin(s.start)+Math.floor(sec/60);return pad(Math.floor(m/60))+':'+pad(m%60)};
+const top=()=>S.stack[S.stack.length-1];
+const spColor=sp=>sp==='我'?'#6B7280':(NAME2ID[sp]?PEOPLE[NAME2ID[sp]].color:'#9AA1AE');
+const kindBadge=k=>k==='mine'?'<span class="badge b-mine">我答应别人</span>':k==='theirs'?'<span class="badge b-theirs">别人答应我</span>':'<span class="badge b-self">自己</span>';
+const cBadge=c=>c?'<span class="badge b-ok">已确认</span>':'<span class="badge b-ai">AI 推测</span>';
+const IC={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ t_time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16"/><circle cx="5" cy="7" r="1.6" fill="currentColor"/><circle cx="5" cy="14" r="1.6" fill="currentColor"/><path d="M9 7h10M9 14h7"/></svg>',
+ t_task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+ t_ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/><path d="M18.5 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
+ t_mem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>'
+};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2200);}
+function devChip(id){const d=DEV[id];return `<span class="chip"><i style="background:${d.color}"></i>${d.short}</span>`;}
+function devPill(){return `<button class="devpill" data-a="devices" aria-label="设备状态">${DEVORDER.map(k=>`<i class="dot st-${DEV[k].status}"></i>`).join('')}</button>`;}
+function pChips(s){return s.people.filter(p=>p!=='我').map(p=>`<button class="pchip" data-a="person" data-id="${NAME2ID[p]}">${p}</button>`).join('');}
+
+/* ---------- timeline ---------- */
+function bandStyle(s,devId){const c=DEV[devId].color;
+  if(s.st==='done')return `background:${c}`;
+  if(s.st==='pend')return `border:1.5px solid ${c};background:#fff`;
+  return `background:repeating-linear-gradient(135deg,${c} 0 2px,${c}44 2px 4px);border:1px solid ${c}`;}
+function stripCell(s){return `<div class="strip">${s?s.dev.map(dv=>`<span class="band" data-a="band" data-id="${s.id}" data-dev="${dv}" style="left:${LANEX[DEV[dv].lane]}px;${bandStyle(s,dv)}"></span>`).join(''):''}</div>`;}
+function sceneCard(s){
+  if(s.st==='proc')return `<div class="card skel" data-a="scene" data-id="${s.id}"><div class="ch" style="display:flex;gap:6px;align-items:center"><span class="time">${s.start}–${s.end}</span>${s.dev.map(devChip).join('')}</div><div class="stt"><span class="dot st-xfer"></span>Mac 处理中</div><div class="sk" style="width:85%"></div><div class="sk" style="width:60%"></div><div style="font-size:11.5px;color:#9AA1AE;margin-top:7px">日历：${s.title}</div></div>`;
+  if(s.st==='pend')return `<div class="card pend" data-a="scene" data-id="${s.id}"><div class="ch" style="display:flex;gap:6px;align-items:center"><span class="time">${s.start}–${s.end}</span>${s.dev.map(devChip).join('')}</div><div class="scard" style="padding:0;cursor:pointer"><div class="ttl" style="font-size:15px;font-weight:700;margin-top:4px">${s.title}</div></div><div class="stt">待处理・排队等 Mac</div></div>`;
+  const mk=s.tr?s.tr.filter(l=>l.mk).length:0;
+  return `<div class="card scard" data-a="scene" data-id="${s.id}"><div class="ch"><span class="time">${s.start}–${s.end}</span>${s.dev.map(devChip).join('')}${s.dev.length>1?'<span class="chip">同时录・已合并</span>':''}</div><div class="ttl">${esc(s.title)}</div><ul class="pts">${s.points.slice(0,2).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${(pChips(s)||mk)?`<div class="cf">${pChips(s)}${mk?`<span class="mk">标记 ${mk}</span>`:''}</div>`:''}</div>`;
+}
+function prepCards(d){const ev=EVENTS.filter(e=>e.date>=d&&(d===TODAY||e.date===d));if(!ev.length)return '';
+  return `<div class="sec-t">接下来・事前准备</div><div class="prepwrap">${ev.map(e=>`<div class="prep"><div class="ph"><span class="when">${e.when}</span><span class="ttl">${e.title}</span></div><div class="who">${e.who}</div><div class="brief">${e.brief}</div><div class="open">${e.open.map(o=>`<div><b>${o[0]}</b>・${o[1]}</div>`).join('')}</div><div class="pa">${e.links.map(l=>`<button class="btn sm" data-a="${l[0]}" data-id="${l[1]}" ${l[2]!=null?`data-li="${l[2]}"`:''}>${l[3]}</button>`).join('')}</div></div>`).join('')}</div>`;}
+function revRemaining(){return REV.filter(r=>!r.state).length;}
+function vTimeline(){
+  const isToday=S.date===TODAY;
+  let h=`<div class="tlhead"><div class="r1"><button class="datebtn" data-a="cal">${S.view==='day'?dateLabel(S.date):S.view==='week'?'最近三周':'2026 年 12 月'}<span class="car">▾</span></button><button class="todaybtn ${isToday&&S.view==='day'?'dim':''}" data-a="today">今天</button><span class="sp"></span>${devPill()}</div>
+  <div class="r2"><div class="seg">${['day','week','month'].map((v,i)=>`<button class="${S.view===v?'on':''}" data-a="view" data-v="${v}">${'日周月'[i]}</button>`).join('')}</div><span class="sp"></span><button class="tgl" data-a="review">待确认列<span class="sw ${S.review?'on':''}"><i></i></span></button></div></div>`;
+  if(S.review){const n=revRemaining();h+=n?`<button class="revbar" data-a="revopen"><span class="dot"></span>${n} 项待确认<span class="sp"></span><span style="font-weight:500">一次看完 ›</span></button>`:`<div class="revbar done">✓ 今天的待确认都处理完了</div>`;}
+  if(S.view==='day')h+=dayBody();else if(S.view==='week')h+=weekBody();else h+=monthBody();
+  return `<div class="view" data-k="tl-${S.view}">${h}</div>`;
+}
+function dayBody(){
+  const isToday=S.date===TODAY;let h='';
+  h+=prepCards(S.date);
+  const list=scenesOn(S.date).slice().reverse();
+  h+=`<div class="sec-t">${isToday?'今天的录音':md(S.date)+' 的录音'}<span class="cnt">${list.length} 个场景・由近到远</span></div>`;
+  h+=`<div class="legend">${DEVORDER.map(k=>`<span><i class="lg" style="background:${DEV[k].color};width:4px"></i>${DEV[k].short}</span>`).join('')}<span style="margin-left:4px">｜</span><span><i class="lg" style="background:#7c8391"></i>已转写</span><span><i class="lg" style="border:1.5px solid #7c8391"></i>待处理</span><span><i class="lg" style="background:repeating-linear-gradient(135deg,#7c8391 0 2px,#d5d8de 2px 4px)"></i>处理中</span></div>`;
+  if(!list.length){h+=`<div class="empty">${S.date>TODAY?'这天还没到，没有录音。':'这天没有录音。'}</div>`;return h;}
+  h+='<div class="tl">';
+  if(isToday)h+=`<div class="row nowrow">${stripCell(null)}<div class="rowc">现在 ${NOWT}</div></div>`;
+  list.forEach((s,i)=>{
+    if(i>0){const later=list[i-1];const gap=toMin(later.start)-toMin(s.end);if(gap>=60)h+=`<div class="row gaprow">${stripCell(null)}<div class="rowc">${s.end}–${later.start}　没有录音</div></div>`;}
+    h+=`<div class="row">${stripCell(s)}<div class="rowc">${sceneCard(s)}</div></div>`;
+  });
+  h+='</div>';
+  if(isToday)h+=`<div class="empty" style="padding:14px 24px;font-size:12.5px">往前看：点上方日期或切到「周／月」</div>`;
+  return h;
+}
+const DAYSUM={'2026-12-23':'报价会议（王先生）、技术说明、App 首页讨论；周会处理中','2026-12-22':'和陈经理一对一、和妈妈通话、读书笔记','2026-12-19':'和陈经理电话谈报价、和阿哲吃饭、看设计稿','2026-12-18':'和王先生第一次会议：预算上限、下周要报价'};
+function weekBody(){
+  const weeks=[['本周',21,27],['上周',14,20],['12/7–12/13',7,13]];let h='';
+  weeks.forEach(w=>{h+=`<div class="sec-t">${w[0]}<span class="cnt">${w[0]==='本周'?'12/21–12/27':w[0]==='上周'?'12/14–12/20':''}</span></div><div class="wsec">`;
+    for(let d=w[2];d>=w[1];d--){const ds='2026-12-'+pad(d);const list=scenesOn(ds);const fut=ds>TODAY;
+      const devs=[...new Set(list.flatMap(s=>s.dev))];
+      let sum=DAYSUM[ds]||(list.length?list.slice(0,3).map(s=>s.title).join('、')+(list[0].generic?'（示范）':''):(fut?'—':'没有录音'));
+      const ev=EVENTS.filter(e=>e.date===ds&&ds!==TODAY);if(ev.length)sum='行程：'+ev.map(e=>e.time+' '+e.title).join('、');
+      h+=`<button class="card wrow ${fut&&!ev.length?'fut':''} ${ds===TODAY?'today':''}" data-a="gotoday" data-d="${ds}"><div class="wdate"><b>${d}</b><span>周${wd(ds)}</span></div><div class="wm"><div class="wsum">${esc(sum)}</div>${devs.length?`<div class="wdev">${devs.map(k=>`<i style="background:${DEV[k].color}"></i>`).join('')}</div>`:''}</div><span class="wc">${list.length?list.length+' 个场景':''}</span></button>`;}
+    h+='</div>';});
+  return h;
+}
+function monthGrid(mode){
+  const first=new Date('2026-12-01T00:00:00').getDay();let c='';
+  for(let i=0;i<first;i++)c+='<div class="mc empty"></div>';
+  for(let d=1;d<=31;d++){const ds='2026-12-'+pad(d);const n=dayCount(d);const fut=ds>TODAY;const tod=ds===TODAY;const ev=EVENTS.some(e=>e.date===ds&&ds!==TODAY);
+    if(mode==='heat'){let st='';if(!fut&&n>0){const a=Math.min(1,n/6);st=`background:rgba(79,107,237,${(0.15+a*0.8).toFixed(2)});color:${a>0.45?'#fff':'#2b3140'}`;}
+      c+=`<button class="mc ${fut?'fut':''} ${tod?'tod':''}" style="${st}" data-a="gotoday" data-d="${ds}">${d}${!fut&&n?`<span class="n">${n}</span>`:''}${ev?'<span class="ev"></span>':''}</button>`;}
+    else c+=`<button class="mc dots ${ds===S.date?'sel':''} ${fut?'fut':''} ${tod?'tod':''}" data-a="calpick" data-d="${ds}">${d}${n&&!fut?'<span class="dd"></span>':''}${ev?'<span class="ev"></span>':''}</button>`;}
+  return `<div class="mgrid">${WD.split('').map(w=>`<div class="mw">${w}</div>`).join('')}${c}</div>`;
+}
+function monthBody(){
+  const all=SCLIST.filter(s=>s.date<=TODAY);const mins=all.reduce((a,s)=>a+toMin(s.end)-toMin(s.start),0);
+  const cnt={};all.forEach(s=>s.people.forEach(p=>{if(p!=='我')cnt[p]=(cnt[p]||0)+1}));const topP=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  return `<div class="sec-t">颜色越深＝录得越多<span class="cnt">点一天看当天</span></div>${monthGrid('heat')}
+  <div class="heatleg">少 ${[0.15,0.35,0.55,0.75,0.95].map(a=>`<i style="background:rgba(79,107,237,${a})"></i>`).join('')} 多　<i style="background:none;border:1px dashed #ccc"></i> 未到　<i style="background:#E8913A;height:3px;width:12px"></i> 有行程</div>
+  <div class="card msum">12 月到今天：<b>${all.length}</b> 个场景、约 <b>${Math.round(mins/60)}</b> 小时录音。<br>最常出现：<b>${topP?topP[0]:''}</b>（${topP?topP[1]:0} 个场景）・主要专案：晨光科技报价。<br><span style="font-size:12px;color:#9AA1AE">12/1–12/17 为示范用概要资料</span></div>`;
+}
+
+/* ---------- tasks ---------- */
+function taskItem(t){const s=SC[t.src[0]];
+  if(t.group==='sugg')return `<div class="card titem sugg"><span class="sparkle">AI</span><div class="tb"><div class="tt">${esc(t.title)}</div><div class="tm">${kindBadge(t.kind)}<span>信心 ${t.conf}</span><span>・${t.who}</span></div><button class="srclink" data-a="scene" data-id="${s.id}" data-li="${t.src[1]}">来自：${srcLabel(s.id)} ›</button><div class="tq">「${esc(t.quote)}」</div><div class="ta"><button class="btn pri sm" data-a="tadd" data-id="${t.id}">加入待办</button><button class="btn sm" data-a="tignore" data-id="${t.id}">忽略</button></div></div></div>`;
+  return `<div class="card titem ${t.done?'done':''}"><button class="cbx ${t.done?'on':''}" data-a="tcheck" data-id="${t.id}" aria-label="完成">${t.done?IC.check:''}</button><div class="tb"><div class="tt">${esc(t.title)}</div><div class="tm">${kindBadge(t.kind)}<span>${t.due||''}</span><span>・${t.who}</span></div><button class="srclink" data-a="scene" data-id="${s.id}" data-li="${t.src[1]}">来自：${srcLabel(s.id)} ›</button></div></div>`;}
+function vTasks(){
+  const F=S.taskF;const fl=TASKS.filter(t=>!t.ignored&&(F==='all'||F==='person'||t.kind===F));
+  let h=`<div class="hd"><h1>任务</h1><div class="sub">从对话里抽出的承诺与待办・未来要做的事</div></div>
+  <div class="chips">${[['all','全部'],['mine','我答应别人'],['theirs','别人答应我'],['person','依人物']].map(c=>`<button class="fchip ${F===c[0]?'on':''}" data-a="tfilter" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>`;
+  if(F==='person'){const order=['王先生','陈经理','林小姐','妈妈','阿哲'];
+    order.forEach(p=>{const ts=fl.filter(t=>t.who===p&&!t.done);if(!ts.length)return;h+=`<div class="sec-t"><button class="pchip" data-a="person" data-id="${NAME2ID[p]}">${p}</button><span class="cnt">${ts.length} 项</span></div><div class="tgroup">${ts.map(taskItem).join('')}</div>`;});}
+  else{[['sugg','建议（未确认）'],['today','今天'],['week','本周'],['later','以后']].forEach(g=>{const ts=fl.filter(t=>t.group===g[0]&&!t.done);if(!ts.length&&g[0]==='sugg')return;
+      h+=`<div class="sec-t">${g[1]}<span class="cnt">${ts.length}</span></div><div class="tgroup">${ts.length?ts.map(taskItem).join(''):'<div style="font-size:13px;color:#9AA1AE;padding:4px 4px 8px">没有项目</div>'}</div>`;});}
+  const dn=fl.filter(t=>t.done);if(dn.length)h+=`<div class="sec-t">已完成<span class="cnt">${dn.length}</span></div><div class="tgroup">${dn.map(taskItem).join('')}</div>`;
+  return `<div class="view" data-k="tasks">${h}</div>`;
+}
+
+/* ---------- AI ---------- */
+const SCOPE={time:['时间范围',['全部','今天','本周','12 月']],person:['人物',['全部','王先生','林小姐','陈经理','阿哲','妈妈']],project:['专案',['全部','晨光科技报价','OneOnly Mic App 改版','年末聚餐']],type:['场景类型',['全部','会议','讨论','备忘','通话']],device:['设备',['全部','录音卡 R7','录音豆','手表','手机']]};
+const EXQ=[['上周我答应了谁什么？','整理你说出口的承诺'],['12 月和王先生谈过哪些报价？','跨多次会议汇整'],['今天的技术说明，对方担心什么？','回顾单一场景'],['妈妈最近说了什么？','家人通话']];
+function inScope(s){const sc=S.ai.scope;
+  if(sc.time==='今天'&&s.date!==TODAY)return false;if(sc.time==='本周'&&s.date<'2026-12-21')return false;
+  if(sc.person!=='全部'&&!s.people.includes(sc.person))return false;
+  if(sc.project!=='全部'){const pk=Object.keys(PROJ).find(k=>PROJ[k].name===sc.project);if(s.project!==pk)return false;}
+  if(sc.type!=='全部'&&s.type!==sc.type)return false;
+  if(sc.device!=='全部'){const dk=DEVORDER.find(k=>DEV[k].name===sc.device);if(!s.dev.includes(dk))return false;}
+  return true;}
+function searchLines(q){const out=[];if(!q)return out;const lq=q.toLowerCase();
+  SCLIST.filter(s=>s.st==='done'&&s.tr&&inScope(s)).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)).forEach(s=>s.tr.forEach((l,i)=>{if((l.x+l.sp).toLowerCase().includes(lq))out.push([s.id,i]);}));return out;}
+function hlText(x,q){const e=esc(x);if(!q)return e;const eq=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return e.replace(new RegExp(eq,'gi'),m=>`<mark>${m}</mark>`);}
+function liveHTML(){const q=S.ai.q.trim();if(!q)return '';const r=searchLines(q);
+  return `<div class="lvh"><span>即时搜寻原句（${r.length}）</span><span style="font-weight:500">按送出让 Mac 回答</span></div>${r.length?r.slice(0,8).map(([sid,i])=>{const s=SC[sid],l=s.tr[i];return `<button class="lv" data-a="scene" data-id="${sid}" data-li="${i}"><div class="lvm">${md(s.date)} ${l.t}・${s.short}</div><div class="lvx"><b>${esc(l.sp)}</b>：${hlText(l.x,q)}</div></button>`}).join(''):'<div style="padding:10px 14px 14px;font-size:13px;color:#9AA1AE">没有符合的原句（范围：'+scopeLabel()+'）</div>'}`;}
+function scopeLabel(){const sc=S.ai.scope;const a=Object.keys(sc).filter(k=>sc[k]!=='全部').map(k=>sc[k]);return a.length?a.join('・'):'全部纪录';}
+function answerFor(q){
+  if(q.includes('答应'))return {text:'你答应王先生周五前寄新报价，并准备延长保固条款。',cites:[['s2',7],['s2',5]]};
+  if(q.includes('王先生')&&q.includes('报价'))return {text:'12 月和王先生谈过 2 次报价：\n• 12/18 第一次会议：王先生提到预算上限，要求下周提供第一版报价。\n• 12/23 报价会议：希望单价再降 5%；你提出先给 3% 加延长保固，周五前寄新报价。',cites:[['r1',0],['r1',2],['s2',2],['s2',5]]};
+  if(q.includes('担心')||q.includes('技术说明'))return {text:'对方 IT 担心资料会上云。你们说明所有录音都在客户自己的 Mac 本地处理，王先生希望报价单上写清楚这点。',cites:[['s4',1],['s4',3]]};
+  if(q.includes('妈妈'))return {text:'12/22 通话中，妈妈说月底生日简单吃个饭就好，也提醒你天冷多穿一点。你在 12/23 通勤备忘里记下要买生日礼物。',cites:[['p3',0],['s1',1]]};
+  const keys=['报价','保固','折扣','王先生','林小姐','陈经理','阿哲','聚餐','首页','时间轴','云','生日','设计'];
+  const hit=keys.filter(k=>q.includes(k));let cites=[];hit.forEach(k=>searchLines(k).forEach(c=>{if(!cites.some(x=>x[0]===c[0]&&x[1]===c[1]))cites.push(c)}));
+  if(!cites.length){const r=searchLines(q);cites=r;}
+  if(!cites.length)return {text:'Mac 没有找到相关的录音内容。可以换个说法，或放宽上方的范围。',cites:[]};
+  return {text:`在「${scopeLabel()}」里找到 ${cites.length} 段相关内容，最相关的是：`,cites:cites.slice(0,3)};
+}
+function citeCard(c){const s=SC[c[0]],l=s.tr[c[1]];return `<button class="cite" data-a="scene" data-id="${s.id}" data-li="${c[1]}"><div class="cm">${md(s.date)} ${l.t}・${s.short} ›</div><div class="cx"><b>${esc(l.sp)}</b>：${esc(l.x)}</div></button>`;}
+function vAI(){const a=S.ai;
+  let body='';
+  if(!a.msgs.length)body=`<div class="sec-t">可以这样问</div>${EXQ.map(e=>`<button class="card exq" data-a="aiex" data-q="${e[0]}">${e[0]}<small>${e[1]}</small></button>`).join('')}<div class="empty" style="font-size:12.5px;padding:16px 28px">问题会送到家中 Mac，由 Mac 检索你的录音后回答。<br>输入关键字（例如「报价」）会立刻列出原句。</div>`;
+  else body=a.msgs.map(m=>{if(m.role==='q')return `<div class="qb">${esc(m.text)}<small>范围：${esc(m.scope)}</small></div>`;
+    if(m.waiting)return `<div class="ab"><span class="wait"><span class="dot st-off"></span>等待 Mac</span><div style="font-size:13.5px;color:#6B7280">Mac 目前离线，问题已排队。Mac 连接后会自动回答。</div></div>`;
+    if(m.thinking)return `<div class="ab"><div class="from">家中 Mac mini</div><span class="thinking"><i></i><i></i><i></i></span> Mac 正在检索与回答…</div>`;
+    return `<div class="ab"><div class="from">家中 Mac mini 回答</div>${esc(m.text).replace(/\n/g,'<br>')}${m.cites.map(citeCard).join('')}</div>`;}).join('')+`<div style="text-align:center;margin-top:10px"><button class="btn ghost sm" data-a="aiclear">清除对话</button></div>`;
+  return `<div class="view aiv" data-k="ai" style="overflow:hidden;padding:0"><div class="aihead"><div><h1>AI</h1><div class="macst"><span class="dot ${a.offline?'st-off':'st-on'}"></span>${a.offline?'Mac 离线・问题会排队':'Mac 已连接（家中 Mac mini）'}</div></div><span class="sp"></span><button class="tgl" data-a="offline" style="margin-top:8px">模拟 Mac 离线<span class="sw ${a.offline?'on':''}"><i></i></span></button></div>
+  <div class="chips">${Object.keys(SCOPE).map(k=>{const v=a.scope[k];return `<button class="scopechip ${v!=='全部'?'on':''}" data-a="scope" data-k="${k}">${SCOPE[k][0]}${v!=='全部'?'：'+v:''} ▾</button>`}).join('')}</div>
+  <div class="aiscroll" id="aiScroll">${body}</div>
+  <div class="aiin"><div id="aiLive" class="${a.q.trim()?'show':''}">${liveHTML()}</div><div class="inrow"><input id="aiIn" placeholder="问任何事，或输入关键字搜寻原句" value="${esc(a.q)}" autocomplete="off"><button class="send" data-a="aisend" aria-label="送出">${IC.send}</button></div></div></div>`;
+}
+function ask(text){text=(text||'').trim();if(!text)return;const a=S.ai;a.msgs.push({role:'q',text,scope:scopeLabel()});a.q='';
+  if(a.offline){a.msgs.push({role:'a',waiting:true,q:text});render();scrollAI();return;}
+  const m={role:'a',thinking:true,q:text};a.msgs.push(m);render();scrollAI();
+  setTimeout(()=>{Object.assign(m,answerFor(text));m.thinking=false;if(S.tab==='ai'&&!S.ov){render();scrollAI();}},900);}
+function scrollAI(){const el=document.getElementById('aiScroll');if(el)el.scrollTop=el.scrollHeight;}
+
+/* ---------- memory ---------- */
+function lastScene(name){return SCLIST.filter(s=>s.people.includes(name)&&s.st==='done').sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start))[0];}
+function confirmBtns(k){return `<button class="btn sm" data-a="mconfirm" data-k="${k}" style="background:var(--gl);color:var(--g)">确认</button><button class="btn sm ghost" data-a="mreject" data-k="${k}">不对</button>`;}
+function aiCount(){let n=0;Object.values(PEOPLE).forEach(p=>{if(!p.c)n++;p.facts.forEach(f=>{if(!f.c&&!f.rm)n++});});DEC.forEach(d=>{if(!d.c&&!d.rm)n++});ME.forEach(m=>{if(!m.c&&!m.rm)n++});Object.values(PROJ).forEach(p=>{if(!p.c)n++});return n;}
+function vMemory(){const sec=S.memSec;
+  let h=`<div class="hd"><h1>记忆</h1><div class="sub">跨时间留下来的：人、专案、决定、关于我</div></div>
+  <div style="padding:0 14px 10px"><div class="seg" style="display:flex">${[['people','人物'],['proj','专案'],['dec','决定'],['me','关于我']].map(s=>`<button style="flex:1" class="${sec===s[0]?'on':''}" data-a="memsec" data-v="${s[0]}">${s[1]}</button>`).join('')}</div></div>`;
+  const n=aiCount();if(n)h+=`<div class="notice">有 ${n} 项是「AI 推测」。确认后会标成「已确认」，Mac 之后会更准。</div>`;
+  if(sec==='people')h+=Object.keys(PEOPLE).map(k=>{const p=PEOPLE[k];const ls=lastScene(p.name);return `<button class="card mitem" data-a="person" data-id="${k}"><span class="av" style="background:${p.color}">${p.name[0]}</span><div class="mb"><div class="mn">${p.name} ${cBadge(p.c)}</div><div class="ms">${p.role}${ls?'・最近：'+relDay(ls.date)+' '+ls.start:''}</div></div><span style="color:#C5CAD3">›</span></button>`}).join('');
+  if(sec==='proj')h+=Object.keys(PROJ).map(k=>{const p=PROJ[k];const n=SCLIST.filter(s=>s.project===k).length;return `<button class="card mitem" data-a="project" data-id="${k}"><span class="av" style="background:#EEF1FE;color:#4F6BED;font-size:13px">${n}</span><div class="mb"><div class="mn">${p.name} ${cBadge(p.c)}</div><div class="ms">${p.desc}・${n} 个场景</div></div><span style="color:#C5CAD3">›</span></button>`}).join('');
+  if(sec==='dec')h+=`<div class="card blk">${DEC.filter(d=>!d.rm).map(d=>{const s=SC[d.sc];return `<div class="fact"><div class="fx"><div style="font-weight:600">${esc(d.x)}</div><button class="srclink" data-a="scene" data-id="${s.id}" data-li="${d.li}">来自：${srcLabel(s.id)} ›</button></div>${d.c?cBadge(true):confirmBtns('d:'+d.id)}</div>`}).join('')}</div>`;
+  if(sec==='me')h+=`<div class="card blk">${ME.map((m,i)=>m.rm?'':`<div class="fact"><div class="fx">${esc(m.x)}</div>${m.c?cBadge(true):`${cBadge(false)}${confirmBtns('me:'+i)}`}</div>`).join('')}</div>`;
+  return `<div class="view" data-k="mem-${sec}">${h}</div>`;
+}
+
+/* ---------- pages ---------- */
+function pHead(t1,t2,more){return `<div class="phead"><button class="back" data-a="back" aria-label="返回">${IC.back}</button><div class="pt"><div class="t1">${esc(t1)}</div>${t2?`<div class="t2">${t2}</div>`:''}</div>${more?`<button class="more" data-a="menu">⋯</button>`:'<span style="width:36px"></span>'}</div>`;}
+function pScene(p){const s=SC[p.id];
+  const tabs=[['sum','摘要'],['tr','逐字稿'],['todo','待办'],['sp','说话人']];
+  let body='';
+  if(s.st!=='done'){
+    body=`<div class="card status-blk">${s.st==='proc'?`<div class="dot st-xfer" style="width:12px;height:12px"></div><div style="font-weight:700;color:#1E2330;margin:8px 0 4px">Mac 处理中</div>正在转写、切场景、辨识说话人…<br>预计 3 分钟后完成，完成后会出现在时间轴。<div class="prog stripe" style="margin-top:14px"><i style="width:55%"></i></div>`:`<div class="dot st-off" style="width:12px;height:12px"></div><div style="font-weight:700;color:#1E2330;margin:8px 0 4px">待处理・排队中</div>这段由手表录下，排在 Mac 伫列中。<br>手表目前离线（电量 18%），完成传输后就会开始处理。`}</div>`;
+  } else if(p.tab==='sum'){
+    const decs=DEC.filter(d=>d.sc===s.id&&!d.rm);const mks=s.tr.map((l,i)=>[l,i]).filter(x=>x[0].mk);
+    body=`<div class="card blk"><h4>摘要</h4><p>${esc(s.sum)}</p></div>
+    <div class="card blk"><h4>重点</h4><ul class="pts" style="font-size:14.5px">${s.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    ${decs.length?`<div class="card blk"><h4>决定</h4>${decs.map(d=>`<div class="fact"><div class="fx">${esc(d.x)}<br><button class="srclink" data-a="line" data-li="${d.li}" data-go="1">听这句（${s.tr[d.li].t}）</button></div>${d.c?cBadge(true):cBadge(false)}</div>`).join('')}</div>`:''}
+    ${mks.length?`<div class="card blk"><h4>标记 ${mks.length}</h4>${mks.map(([l,i])=>`<div class="lrow"><button class="srclink" style="margin:0" data-a="line" data-li="${i}" data-go="1">${l.t}</button><span style="flex:1;font-size:13.5px">${esc(l.sp)}：${esc(l.x)}</span></div>`).join('')}</div>`:''}
+    <div class="card blk"><h4>参与者・专案</h4><div class="cf" style="margin:0">${pChips(s)||'<span style="font-size:13px;color:#9AA1AE">只有我</span>'}${s.project?`<button class="chip" data-a="project" data-id="${s.project}">专案：${PROJ[s.project].name} ›</button>`:''}</div></div>`;
+  } else if(p.tab==='tr'){
+    body=`<div style="font-size:11.5px;color:#9AA1AE;padding:10px 18px 4px">点一句就播放那句；长按或点「⋯」修正错字／说话人</div>`+s.tr.map((l,i)=>`<div class="line ${p.hl===i?'hl':''}" data-a="line" data-li="${i}"><span class="lt">${l.t}</span><div class="lb"><div class="ls" style="color:${spColor(l.sp)}">${esc(l.sp)}${l.mk?'<span class="mkd">● 标记</span>':''}</div><div class="lx">${esc(l.x)}</div></div><button class="lm" data-a="edit" data-li="${i}" aria-label="修正">⋯</button></div>`).join('');
+  } else if(p.tab==='todo'){
+    const ts=TASKS.filter(t=>t.src[0]===s.id&&!t.ignored);
+    body=`<div style="padding:10px 14px">${ts.length?ts.map(taskItem).join(''):'<div class="empty">这个场景没有抽出待办</div>'}</div>`;
+  } else {
+    const cnt={};s.tr.forEach(l=>cnt[l.sp]=(cnt[l.sp]||0)+1);const tot=s.tr.length;const c1=REV[0];
+    body=`<div class="card blk"><h4>说话人</h4>${Object.keys(cnt).map(sp=>{const id=NAME2ID[sp];const pp=id?PEOPLE[id]:null;return `<div class="lrow"><span class="av" style="width:32px;height:32px;flex:0 0 32px;font-size:13px;background:${spColor(sp)}">${sp[0]}</span><div style="flex:1"><div style="font-weight:700">${sp}${pp?` <span style="font-weight:400;font-size:12px;color:#9AA1AE">声纹 ${pp.voice} 段</span>`:''}</div><div class="prog" style="margin-top:5px"><i style="width:${Math.round(cnt[sp]/tot*100)}%;background:${spColor(sp)}"></i></div></div><span style="font-size:12px;color:#6B7280">${Math.round(cnt[sp]/tot*100)}%</span>${id?`<button class="btn sm" data-a="person" data-id="${id}">›</button>`:''}</div>`}).join('')}</div>
+    ${s.id==='s2'&&!c1.state?`<div class="card blk" style="border-color:#F6DDBB;background:#FFFBF5"><h4 style="color:#C26F1E">待确认</h4><p style="font-size:14px">10:24 这段声音是王先生吗？</p><div class="ta"><button class="btn sm" style="background:var(--g);color:#fff" data-a="rev" data-r="yes" data-id="c1">是</button><button class="btn sm" data-a="line" data-li="6" data-go="1">先听听看</button></div></div>`:''}
+    <div class="hint" style="padding:0 18px">说话人改错了？到逐字稿点那句的「⋯」改，选「全部取代并记住」，Mac 会更新声纹。</div>`;
+  }
+  const dur=durSec(s);const pos=p.pos||0;
+  return `${pHead(s.title,`${md(s.date)}（周${wd(s.date)}）${s.start}–${s.end}・${s.dev.map(d=>DEV[d].name).join('＋')}`,true)}
+  <div class="ptabs">${tabs.map(t=>`<button class="${p.tab===t[0]?'on':''}" data-a="ptab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div class="pbody">${body}</div>
+  ${s.st==='done'?`<div class="player"><button class="plb" id="plBtn" data-a="play">${p.playing?IC.pause:IC.play}</button><div class="plm"><div class="pbar" id="plBar" data-a="seek"><i id="plFill" style="width:${Math.min(100,pos/dur*100)}%"></i></div><div class="ptime"><span id="plTime">${fmt(pos)} / ${fmt(dur)}</span><span id="plClock">${clockAt(s,pos)}</span></div></div><button class="spd" data-a="spd">${p.speed||1}x</button></div>`:''}`;
+}
+function pPerson(p){const P=PEOPLE[p.id];const ls=lastScene(P.name);
+  const sc=SCLIST.filter(s=>s.people.includes(P.name)).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+  const mine=TASKS.filter(t=>t.who===P.name&&t.kind!=='theirs'&&!t.done&&!t.ignored&&t.group!=='sugg');
+  const theirs=TASKS.filter(t=>t.who===P.name&&t.kind==='theirs'&&!t.done);
+  let byDate={};sc.forEach(s=>{(byDate[s.date]=byDate[s.date]||[]).push(s)});
+  const row=(x,sid,li,badge)=>`<div class="fact"><div class="fx">${esc(x)}<br><button class="srclink" data-a="scene" data-id="${sid}" data-li="${li}">来自：${srcLabel(sid)} ›</button></div>${badge||''}</div>`;
+  return `${pHead(P.name,P.role,false)}<div class="pbody">
+  <div class="hero"><span class="av" style="background:${P.color}">${P.name[0]}</span><div style="flex:1"><h2>${P.name}</h2><div class="ms">${P.role}</div><div style="margin-top:5px;display:flex;gap:6px;align-items:center">${cBadge(P.c)}${P.c?'':confirmBtns('pc:'+p.id)}</div></div></div>
+  ${ls?`<div class="sec-t">最近一次对话</div><div style="padding:0 14px"><div class="card scard" data-a="scene" data-id="${ls.id}"><div class="ch"><span class="time">${relDay(ls.date)} ${ls.start}–${ls.end}</span>${ls.dev.map(devChip).join('')}</div><div class="ttl">${ls.title}</div><ul class="pts">${ls.points.slice(0,2).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`:''}
+  <div class="sec-t">未完成的承诺</div>
+  <div class="card blk" style="margin-top:0"><h4><span class="badge b-mine">我答应对方</span></h4>${mine.length?mine.map(t=>row(t.title+(t.due?'（'+t.due+'）':''),t.src[0],t.src[1])).join(''):'<div style="font-size:13px;color:#9AA1AE">没有</div>'}
+  <h4 style="margin-top:12px"><span class="badge b-theirs">对方答应我</span></h4>${(theirs.length||P.theirs.filter(x=>!x.rm).length)?theirs.map(t=>row(t.title,t.src[0],t.src[1])).join('')+P.theirs.map((x,i)=>x.rm?'':row(x.x,x.sc,x.li,x.c?cBadge(true):cBadge(false)+confirmBtns('pt:'+p.id+':'+i))).join(''):'<div style="font-size:13px;color:#9AA1AE">没有</div>'}</div>
+  <div class="sec-t">所有场景<span class="cnt">${sc.length}</span></div>
+  <div class="card blk" style="margin-top:0"><div class="mtl">${Object.keys(byDate).map(d=>byDate[d].map(s=>`<button class="mi" data-a="scene" data-id="${s.id}"><div class="md">${md(d)}（周${wd(d)}）${s.start}</div><div class="mt">${esc(s.title)}${s.st!=='done'?' <span class="badge b-ai">处理中</span>':''}</div></button>`).join('')).join('')}</div></div>
+  <div class="sec-t">关于这个人</div>
+  <div class="card blk" style="margin-top:0">${P.facts.map((f,i)=>f.rm?'':`<div class="fact"><div class="fx">${esc(f.x)}</div>${f.c?cBadge(true):cBadge(false)+confirmBtns('pf:'+p.id+':'+i)}</div>`).join('')}</div>
+  <div class="sec-t">声纹</div>
+  <div class="card blk" style="margin-top:0"><div class="fact"><div class="fx"><b>${P.voice}</b> 段声音样本<div class="ms">Mac 用这些样本辨识「${P.name}」</div></div>${P.voiceC?cBadge(true):cBadge(false)+confirmBtns('pv:'+p.id)}</div><div class="ta"><button class="btn sm" data-a="toast" data-t="（示范）播放 ${P.name} 的声音样本">▶ 听样本</button></div></div>
+  </div>`;
+}
+function pProject(p){const P=PROJ[p.id];const sc=SCLIST.filter(s=>s.project===p.id).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+  const ts=TASKS.filter(t=>sc.some(s=>s.id===t.src[0])&&!t.ignored);const ds=DEC.filter(d=>d.proj===p.id&&!d.rm);
+  return `${pHead(P.name,P.desc,false)}<div class="pbody"><div style="padding:4px 18px">${cBadge(P.c)} ${P.c?'':confirmBtns('pj:'+p.id)}</div>
+  ${p.id==='party'?`<div style="padding:8px 0 0">${prepCards(TODAY).replace('<div class="sec-t">接下来・事前准备</div>','')}</div>`:''}
+  <div class="sec-t">决定<span class="cnt">${ds.length}</span></div><div class="card blk" style="margin-top:0">${ds.length?ds.map(d=>`<div class="fact"><div class="fx">${esc(d.x)}<br><button class="srclink" data-a="scene" data-id="${d.sc}" data-li="${d.li}">来自：${srcLabel(d.sc)} ›</button></div>${d.c?cBadge(true):cBadge(false)+confirmBtns('d:'+d.id)}</div>`).join(''):'<div style="font-size:13px;color:#9AA1AE">还没有</div>'}</div>
+  <div class="sec-t">待办<span class="cnt">${ts.length}</span></div><div style="padding:0 14px">${ts.map(taskItem).join('')||'<div style="font-size:13px;color:#9AA1AE;padding:0 4px">没有</div>'}</div>
+  <div class="sec-t">相关场景<span class="cnt">${sc.length}</span></div><div class="card blk" style="margin-top:0"><div class="mtl">${sc.map(s=>`<button class="mi" data-a="scene" data-id="${s.id}"><div class="md">${md(s.date)}（周${wd(s.date)}）${s.start}</div><div class="mt">${esc(s.title)}</div></button>`).join('')}</div></div></div>`;
+}
+
+/* ---------- overlays ---------- */
+function ovDevices(){return `<div class="bd" data-a="close"></div><div class="sheet top" data-a="noop"><div class="shh"><h3>设备</h3><button data-a="close">完成</button></div>
+  ${DEVORDER.map(k=>{const d=DEV[k];return `<div class="drow"><span class="dsw" style="background:${d.color}"></span><div style="flex:1"><div class="dname">${d.name}<span class="dot st-${d.status}"></span><span style="font-size:12.5px;font-weight:600;color:${STCOL[d.status]}">${STTXT[d.status]}</span></div>
+  <div class="dmeta">${d.battery!=null?'电量 '+d.battery+'%・':''}${d.status==='xfer'?`待传 ${d.pending} 个档・${d.progress}%`:'待传 '+d.pending}・上次同步 ${d.lastSync}${d.note?`<br><span style="color:#D94F4F;font-weight:600">${d.note}</span>`:''}</div>
+  ${d.status==='xfer'?`<div class="prog"><i style="width:${d.progress}%"></i></div>`:''}</div></div>`}).join('')}
+  <div class="sec-t" style="padding-top:14px">Mac 处理伫列</div>
+  <div class="qrow"><span class="qs" style="background:#F1ECFD;color:#7350D6">处理中</span><span style="flex:1">15:20–16:05 产品周会</span><span style="font-size:12px;color:#9AA1AE">录音豆</span></div>
+  <div style="padding:0 18px 6px"><div class="prog stripe"><i style="width:55%"></i></div></div>
+  <div class="qrow"><span class="qs" style="background:#F0F2F5;color:#5b6270">排队中</span><span style="flex:1">16:10–16:30 随口备忘</span><span style="font-size:12px;color:#9AA1AE">手表</span></div>
+  <div class="qrow"><span class="qs" style="background:var(--gl);color:var(--g)">失败</span><span style="flex:1;color:#6B7280">0 个</span></div>
+  <div class="macline"><span class="dot st-on"></span>Mac 连接：已连接（家中 Mac mini）</div><div style="height:12px"></div></div>`;}
+function ovCal(){return `<div class="bd" data-a="close"></div><div class="sheet bottom" data-a="noop"><div class="grab"></div><div class="shh"><h3>2026 年 12 月</h3><button data-a="close">关闭</button></div>
+  <div style="font-size:12px;color:#9AA1AE;padding:0 18px 8px">蓝点＝有录音・橙线＝有行程</div>${monthGrid('dots')}<div style="padding:14px 18px 0;display:flex;gap:8px"><button class="btn" data-a="toast" data-t="示范只提供 12 月资料">‹ 11 月</button><span class="sp"></span><button class="btn pri" data-a="calpick" data-d="${TODAY}">回到今天</button></div></div>`;}
+function ovReview(){const left=REV.filter(r=>!r.state);const o=S.ov;
+  if(!left.length)return `<div class="bd" data-a="close"></div><div class="sheet bottom" data-a="noop"><div class="grab"></div><div class="empty" style="padding:40px 20px"><div style="font-size:34px;color:#22A06B">✓</div><b style="color:#1E2330">全部确认完了</b><br>Mac 会用你的回答修正逐字稿与记忆。</div><div style="padding:0 18px"><button class="btn pri" style="width:100%;padding:12px" data-a="close">回到时间轴</button></div></div>`;
+  const cur=left[0];const done=REV.length-left.length;
+  let opts='';if(o.editing){opts=cur.id==='c3'?`<div class="edrow"><input id="revTxt" value="${esc(TASKS.find(t=>t.id==='g1').title)}"></div><div class="opts">${['今天','本周'].map(x=>`<button data-a="rev" data-r="pick" data-v="${x}" data-id="${cur.id}">加到${x}</button>`).join('')}</div>`:`<div class="opts">${cur.opts.map(x=>`<button data-a="rev" data-r="pick" data-v="${x}" data-id="${cur.id}">${x}</button>`).join('')}</div>`;}
+  return `<div class="bd" data-a="close"></div><div class="sheet bottom" data-a="noop"><div class="grab"></div><div class="shh"><h3>待确认</h3><button data-a="close">稍后</button></div>
+  <div class="rvwrap">${left.slice(1,3).map((r,i)=>`<div class="rv b${i+1}"></div>`).join('')}<div class="rv f"><div class="rt">${cur.type}</div><div class="rq">${cur.q}</div><div class="rc">${esc(cur.ctx)}</div>${cur.sc!=null?`<button class="srclink" data-a="scene" data-id="${cur.sc}" data-li="${cur.li}">去原句听听看 ›</button>`:''}${opts}
+  <div class="ra"><button class="yes" data-a="rev" data-r="yes" data-id="${cur.id}">是</button><button data-a="rev" data-r="edit" data-id="${cur.id}">改</button><button data-a="rev" data-r="skip" data-id="${cur.id}">跳过</button></div></div></div>
+  <div class="rvprog">${done+1} / ${REV.length}・（示范以按钮代替左右滑）</div></div>`;}
+function ovEdit(){const o=S.ov;const s=SC[o.sid];const l=s.tr[o.li];const m=o.mode||'text';
+  const pre=l.x.includes('辰光')?['辰光','晨光']:['',''];
+  return `<div class="bd" data-a="close"></div><div class="modal" data-a="noop"><div style="font-size:16px;font-weight:700">修正这句</div><div class="mq"><span style="color:#9AA1AE">${l.t}</span> <b>${esc(l.sp)}</b>：${esc(l.x)}</div>
+  <div style="margin-top:12px"><div class="seg" style="display:flex"><button style="flex:1" class="${m==='text'?'on':''}" data-a="editmode" data-m="text">改错字</button><button style="flex:1" class="${m==='sp'?'on':''}" data-a="editmode" data-m="sp">改说话人</button></div></div>
+  ${m==='text'?`<div class="edrow"><input id="edFrom" placeholder="原本的字" value="${pre[0]}"><span>→</span><input id="edTo" placeholder="改成" value="${pre[1]}"></div><div class="hint">「全部取代并记住」会改掉所有录音里的这个词，并让 Mac 之后都用正确写法。</div>`
+  :`<div class="edrow"><select id="edSp">${['我','王先生','林小姐','陈经理','阿哲','妈妈','其他人'].map(x=>`<option ${x===l.sp?'selected':''}>${x}</option>`).join('')}</select></div><div class="hint">「全部取代并记住」会把这场里所有「${esc(l.sp)}」改掉，并更新声纹。</div>`}
+  <div class="mbtns"><button data-a="editapply" data-all="0">只改这里</button><button class="pri" data-a="editapply" data-all="1">全部取代并记住</button></div><div style="text-align:center;margin-top:10px"><button class="btn ghost sm" data-a="close">取消</button></div></div>`;}
+function ovMenu(){return `<div class="bd" data-a="close"></div><div class="sheet bottom act" data-a="noop"><div class="grab"></div>
+  <button data-a="menuitem" data-t="（示范）改场景：已送到 Mac 重新切分">改场景<small>重新命名、和前一段合并、在此切开</small></button>
+  <button data-a="menuitem" data-t="（示范）已汇出逐字稿与摘要">汇出<small>文字（逐字稿＋摘要）或音档</small></button>
+  <button data-a="menuitem" data-t="（示范）已产生分享内容，尚未送出">分享<small>选择要分享的段落</small></button>
+  <button data-a="close" style="color:#9AA1AE;text-align:center">取消</button></div>`;}
+function ovScope(){const k=S.ov.k;const cur=S.ai.scope[k];return `<div class="bd" data-a="close"></div><div class="sheet bottom" data-a="noop"><div class="grab"></div><div class="shh"><h3>${SCOPE[k][0]}</h3><button data-a="close">完成</button></div><div class="olist">${SCOPE[k][1].map(v=>`<button class="${v===cur?'on':''}" data-a="scopepick" data-v="${v}"><span style="flex:1;text-align:left">${v}</span>${v===cur?'✓':''}</button>`).join('')}</div></div>`;}
+
+/* ---------- render ---------- */
+function renderMain(){const main=$('#main');const old=main.querySelector('.view');if(old)S.scroll[old.dataset.k]=old.scrollTop;
+  const html=S.tab==='timeline'?vTimeline():S.tab==='tasks'?vTasks():S.tab==='ai'?vAI():vMemory();
+  main.innerHTML=html;const nv=main.querySelector('.view');if(nv&&S.scroll[nv.dataset.k]!=null)nv.scrollTop=S.scroll[nv.dataset.k];
+  if(S.tab==='ai'){const sc=document.getElementById('aiScroll');if(sc&&S.scroll.aiScroll!=null)sc.scrollTop=S.scroll.aiScroll;}}
+function renderTab(){$('#tabbar').innerHTML=[['timeline','时间轴',IC.t_time],['tasks','任务',IC.t_task],['ai','AI',IC.t_ai],['memory','记忆',IC.t_mem]].map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[2]}<span>${t[1]}</span>${t[0]==='tasks'&&TASKS.some(x=>x.group==='sugg'&&!x.ignored)?'':''}</button>`).join('');}
+function renderPages(anim){const el=$('#pages');const p=top();
+  if(!p){el.innerHTML='';el.classList.remove('show');el.dataset.key='';return;}
+  const ob=el.querySelector('.pbody');const st=ob?ob.scrollTop:0;const k=p.kind+':'+p.id+':'+(p.tab||'')+':'+S.stack.length;
+  el.innerHTML=`<div class="page ${anim?'enter':''}">${p.kind==='scene'?pScene(p):p.kind==='person'?pPerson(p):pProject(p)}</div>`;
+  el.classList.add('show');const nb=el.querySelector('.pbody');
+  if(el.dataset.key===k&&!anim&&nb)nb.scrollTop=st;
+  el.dataset.key=k;
+  if(p.scrollTo!=null&&nb){const ln=nb.querySelector(`.line[data-li="${p.scrollTo}"]`);if(ln){nb.scrollTop=Math.max(0,ln.offsetTop-nb.clientHeight/2+ln.offsetHeight/2);ln.classList.add('flash');}p.scrollTo=null;}}
+function renderOv(){const el=$('#ov');const o=S.ov;if(!o){el.innerHTML='';el.classList.remove('show');return;}
+  el.innerHTML=o.type==='devices'?ovDevices():o.type==='cal'?ovCal():o.type==='review'?ovReview():o.type==='edit'?ovEdit():o.type==='menu'?ovMenu():ovScope();el.classList.add('show');}
+function render(anim){if(S.tab==='ai'){const sc=document.getElementById('aiScroll');if(sc)S.scroll.aiScroll=sc.scrollTop;}renderMain();renderTab();renderPages(anim);renderOv();}
+
+/* ---------- player ---------- */
+function plUpdate(){const p=top();if(!p||p.kind!=='scene')return;const s=SC[p.id];if(s.st!=='done')return;const dur=durSec(s);
+  const f=document.getElementById('plFill');if(f)f.style.width=Math.min(100,p.pos/dur*100)+'%';
+  const t=document.getElementById('plTime');if(t)t.textContent=fmt(p.pos)+' / '+fmt(dur);
+  const c=document.getElementById('plClock');if(c)c.textContent=clockAt(s,p.pos);
+  const b=document.getElementById('plBtn');if(b)b.innerHTML=p.playing?IC.pause:IC.play;
+  let idx=-1;s.tr.forEach((l,i)=>{if(lineSec(s,i)<=p.pos)idx=i});p.hl=idx;
+  document.querySelectorAll('#pages .line').forEach(el=>el.classList.toggle('hl',+el.dataset.li===idx));}
+setInterval(()=>{const p=top();if(!p||p.kind!=='scene'||!p.playing)return;const s=SC[p.id];p.pos+=(p.speed||1);if(p.pos>=durSec(s)){p.pos=durSec(s);p.playing=false;}plUpdate();},1000);
+function playLine(p,i){const s=SC[p.id];p.pos=lineSec(s,i);p.playing=true;p.hl=i;plUpdate();}
+function pushScene(id,li){const s=SC[id];const it={kind:'scene',id,tab:'sum',pos:0,speed:1,playing:false,hl:-1};
+  if(li!=null&&li!==''&&s.st==='done'){li=+li;it.tab='tr';it.hl=li;it.pos=lineSec(s,li);it.scrollTo=li;}
+  S.stack.push(it);S.ov=null;render(true);}
+
+/* ---------- actions ---------- */
+function tip(el){const s=SC[el.dataset.id];const d=DEV[el.dataset.dev];const scr=$('#screen').getBoundingClientRect();const r=el.getBoundingClientRect();
+  const t=$('#tip');t.textContent=`${d.name}・${s.start}–${s.end}・${s.st==='done'?'已转写':s.st==='proc'?'Mac 处理中':'待处理（排队中）'}`;
+  t.style.left=(r.right-scr.left+8)+'px';t.style.top=(r.top-scr.top+Math.min(20,r.height/2-12))+'px';t.style.display='block';clearTimeout(tip._t);tip._t=setTimeout(()=>t.style.display='none',2600);}
+function replaceAll(from,to){let n=0;SCLIST.forEach(s=>(s.tr||[]).forEach(l=>{if(l.x.includes(from)){n+=l.x.split(from).length-1;l.x=l.x.split(from).join(to);}}));return n;}
+function revAct(id,r,v){const c=REV.find(x=>x.id===id);if(!c)return;
+  if(r==='edit'){S.ov.editing=true;render();return;}
+  if(r==='skip'){c.state='skip';toast('已跳过，之后可在场景里再处理');}
+  if(r==='yes'){c.state='yes';
+    if(id==='c1'){PEOPLE.wang.voice++;toast('已记住：王先生的声纹样本 +1');}
+    if(id==='c2'){const n=replaceAll('辰光','晨光');toast(`已统一成「晨光科技」（改了 ${n} 处）并记住`);}
+    if(id==='c3'){const t=TASKS.find(x=>x.id==='g1');t.group='today';t.c=true;delete t.conf;toast('已加入今天的待办');}}
+  if(r==='pick'){c.state='edit';
+    if(id==='c1'){SC.s2.tr[6].sp=v==='其他人'?'其他人':v;toast(`10:24 这段已改成「${v}」，并更新声纹`);}
+    if(id==='c2'){toast(`已记住正确写法：「${v}」`);}
+    if(id==='c3'){const t=TASKS.find(x=>x.id==='g1');const inp=document.getElementById('revTxt');if(inp&&inp.value.trim())t.title=inp.value.trim();t.group=v==='今天'?'today':'week';delete t.conf;toast('已加入'+v+'的待办');}}
+  if(S.ov&&S.ov.type==='review')S.ov.editing=false;render();}
+function memConfirm(k,ok){const a=k.split(':');
+  const set=o=>{if(ok)o.c=true;else o.rm=true;};
+  if(a[0]==='d')set(DEC.find(d=>d.id===a[1]));
+  else if(a[0]==='me')set(ME[+a[1]]);
+  else if(a[0]==='pc'){if(ok)PEOPLE[a[1]].c=true;else toast('（示范）已请 Mac 重新判断这个人的身分');}
+  else if(a[0]==='pf')set(PEOPLE[a[1]].facts[+a[2]]);
+  else if(a[0]==='pt')set(PEOPLE[a[1]].theirs[+a[2]]);
+  else if(a[0]==='pv'){if(ok)PEOPLE[a[1]].voiceC=true;else toast('（示范）已请 Mac 重新收集声纹');}
+  else if(a[0]==='pj'){if(ok)PROJ[a[1]].c=true;}
+  if(a[0]==='d'&&a[1]==='d1'&&ok){const c=REV.find(x=>x.id==='d1');if(c)c.state='yes';}
+  toast(ok?'已确认，Mac 之后会记住':'已移除这项推测');render();}
+
+let lp={t:null,fired:false};
+document.addEventListener('pointerdown',e=>{const ln=e.target.closest('#pages .line');if(!ln||e.target.closest('.lm'))return;lp.fired=false;clearTimeout(lp.t);
+  lp.t=setTimeout(()=>{lp.fired=true;const p=top();if(p)S.ov={type:'edit',sid:p.id,li:+ln.dataset.li,mode:'text'};render();},550);});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lp.t)));
+document.addEventListener('pointermove',e=>{if(lp.t&&(Math.abs(e.movementX)>3||Math.abs(e.movementY)>3))clearTimeout(lp.t);});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#pages .line'))e.preventDefault();});
+
+document.addEventListener('click',e=>{
+  if(lp.fired){lp.fired=false;e.preventDefault();return;}
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;const p=top();
+  switch(a){
+    case 'noop':return;
+    case 'info':$('#info').classList.remove('hidden');return;
+    case 'infoclose':$('#info').classList.add('hidden');return;
+    case 'tab':S.tab=el.dataset.v;S.stack=[];S.ov=null;render();if(S.tab==='ai')scrollAI();return;
+    case 'devices':S.ov={type:'devices'};render();return;
+    case 'close':S.ov=null;render();return;
+    case 'cal':S.ov={type:'cal'};render();return;
+    case 'today':S.date=TODAY;S.view='day';S.scroll['tl-day']=0;render();return;
+    case 'view':S.view=el.dataset.v;render();return;
+    case 'review':S.review=!S.review;render();if(S.review)toast('已开启「待确认列」：AI 不确定的事收在时间轴上方');return;
+    case 'revopen':S.ov={type:'review'};render();return;
+    case 'rev':revAct(el.dataset.id,el.dataset.r,el.dataset.v);return;
+    case 'band':tip(el);return;
+    case 'scene':pushScene(el.dataset.id,el.dataset.li);return;
+    case 'person':S.stack.push({kind:'person',id:el.dataset.id});S.ov=null;render(true);return;
+    case 'project':S.stack.push({kind:'project',id:el.dataset.id});S.ov=null;render(true);return;
+    case 'back':S.stack.pop();render();return;
+    case 'ptab':p.tab=el.dataset.v;render();return;
+    case 'line':{const i=+el.dataset.li;if(el.dataset.go){p.tab='tr';p.scrollTo=i;render();}playLine(p,i);return;}
+    case 'edit':S.ov={type:'edit',sid:p.id,li:+el.dataset.li,mode:'text'};render();return;
+    case 'editmode':S.ov.mode=el.dataset.m;render();return;
+    case 'editapply':{const o=S.ov;const s=SC[o.sid];const l=s.tr[o.li];const all=el.dataset.all==='1';
+      if((o.mode||'text')==='text'){const f=($('#edFrom').value||'').trim(),t=($('#edTo').value||'').trim();if(!f){toast('请输入原本的字');return;}
+        if(!l.x.includes(f)&&!all){toast('这句里找不到「'+f+'」');return;}
+        if(all){const n=replaceAll(f,t);toast(`已全部取代 ${n} 处，已同步到 Mac 并记住`);}else{l.x=l.x.split(f).join(t);toast('已修正这一句，已同步到 Mac');}}
+      else{const v=$('#edSp').value;const old=l.sp;if(all){let n=0;s.tr.forEach(x=>{if(x.sp===old){x.sp=v;n++;}});toast(`已把这场 ${n} 句「${old}」改成「${v}」，并更新声纹`);}else{l.sp=v;toast('已改这一句的说话人');}}
+      S.ov=null;render();return;}
+    case 'menu':S.ov={type:'menu'};render();return;
+    case 'menuitem':S.ov=null;render();toast(el.dataset.t);return;
+    case 'toast':toast(el.dataset.t);return;
+    case 'play':p.playing=!p.playing;if(p.playing&&p.pos>=durSec(SC[p.id]))p.pos=0;plUpdate();return;
+    case 'spd':p.speed=p.speed===1?1.5:p.speed===1.5?2:1;el.textContent=p.speed+'x';return;
+    case 'seek':{const r=el.getBoundingClientRect();const s=SC[p.id];p.pos=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*durSec(s);plUpdate();return;}
+    case 'gotoday':S.date=el.dataset.d;S.view='day';S.scroll['tl-day']=0;render();return;
+    case 'calpick':S.date=el.dataset.d;S.view='day';S.ov=null;S.scroll['tl-day']=0;render();return;
+    case 'tfilter':S.taskF=el.dataset.v;render();return;
+    case 'tcheck':{const t=TASKS.find(x=>x.id===el.dataset.id);t.done=!t.done;render();toast(t.done?'完成！':'已改回未完成');return;}
+    case 'tadd':{const t=TASKS.find(x=>x.id===el.dataset.id);t.group='today';t.c=true;delete t.conf;if(t.id==='g1'){const c=REV.find(x=>x.id==='c3');if(c&&!c.state)c.state='yes';}render();toast('已加入今天的待办');return;}
+    case 'tignore':{const t=TASKS.find(x=>x.id===el.dataset.id);t.ignored=true;render();toast('已忽略，Mac 会少推类似建议');return;}
+    case 'aiex':ask(el.dataset.q);return;
+    case 'aisend':ask($('#aiIn')?$('#aiIn').value:S.ai.q);return;
+    case 'aiclear':S.ai.msgs=[];render();return;
+    case 'offline':{S.ai.offline=!S.ai.offline;
+      if(!S.ai.offline){const w=S.ai.msgs.filter(m=>m.waiting);w.forEach(m=>{m.waiting=false;m.thinking=true;});render();scrollAI();
+        if(w.length){toast('Mac 已连接，开始回答排队中的问题');setTimeout(()=>{w.forEach(m=>{Object.assign(m,answerFor(m.q));m.thinking=false;});if(S.tab==='ai'&&!S.ov){render();scrollAI();}},1000);}}
+      else{render();toast('已模拟 Mac 离线：问题会排队等待 Mac');}return;}
+    case 'scope':S.ov={type:'scope',k:el.dataset.k};render();return;
+    case 'scopepick':S.ai.scope[S.ov.k]=el.dataset.v;S.ov=null;render();return;
+    case 'memsec':S.memSec=el.dataset.v;render();return;
+    case 'mconfirm':memConfirm(el.dataset.k,true);return;
+    case 'mreject':memConfirm(el.dataset.k,false);return;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='aiIn'){S.ai.q=e.target.value;const lv=document.getElementById('aiLive');if(lv){lv.innerHTML=liveHTML();lv.classList.toggle('show',!!S.ai.q.trim());}}});
+document.addEventListener('keydown',e=>{if(e.target.id==='aiIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ask(e.target.value);}
+  if(e.key==='Escape'){if(!$('#info').classList.contains('hidden'))$('#info').classList.add('hidden');else if(S.ov){S.ov=null;render();}}});
+render();
+</script>
+</body>
+</html>

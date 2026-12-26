@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OneOnly Mic・思路 B：用户的任务</title>
+<meta name="claude:search" content="OneOnly Mic 手机 App 思路 B 的可点击示范：依用户想完成的事分成时间轴、找、待办、准备四个分页。准备分页为接下来的会面整理过去的对话与承诺。">
+<style>
+:root{
+  --main:#4F6BED; --main-soft:#EEF1FE; --green:#22A06B; --gray:#9AA1AE; --orange:#E8913A; --red:#D94F4F;
+  --ink:#1D2129; --ink2:#4E5562; --ink3:#8A909C; --line:#ECEEF2; --bg:#F6F7F9;
+  --r7:#4F6BED; --bean:#8E6BE8; --watch:#1FA5A0; --phone:#E8913A;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;background:#E9EBF0;color:var(--ink);font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;gap:18px}
+.phone{width:390px;height:844px;border-radius:46px;background:#fff;position:relative;overflow:hidden;box-shadow:0 0 0 10px #1B1C20,0 0 0 11px #3a3b40,0 30px 60px rgba(20,24,40,.25);display:flex;flex-direction:column;flex:none}
+.demo-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin-top:8px}
+.demo-links a{font-size:13px;color:var(--ink2);text-decoration:none;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #DCDFE6}
+.demo-links a.cur{background:var(--main);color:#fff;border-color:var(--main)}
+.fict{position:fixed;right:14px;bottom:10px;font-size:11px;color:#8A909C}
+@media (max-width:500px){
+  .wrap{padding:0;gap:12px}
+  .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  .fict{position:static;padding-bottom:16px}
+}
+/* idea bar */
+.ideabar{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 18px 0 26px;font-size:12px;background:#fff;border-bottom:1px solid #F2F3F6}
+.ideabar .clock{font-weight:600;font-size:13px}
+.ideabar .tag{flex:1;color:var(--main);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.ideabar .ibtn{font-size:12px;color:var(--main);border:1px solid #CBD3FA;border-radius:999px;padding:2px 9px;background:var(--main-soft);white-space:nowrap}
+.screen{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.tabbar{height:72px;flex:none;display:flex;border-top:1px solid var(--line);background:#fff;padding-bottom:12px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--ink3);position:relative;text-align:center}
+.tab.on{color:var(--main);font-weight:600}
+.tab .bdg{position:absolute;top:8px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;font-weight:600}
+.ic{display:block;flex:none}
+.flex1{flex:1}
+/* headers */
+.vhead{padding:14px 18px 10px;display:flex;align-items:center;gap:10px;flex:none}
+.vhead h1{font-size:24px;font-weight:700;letter-spacing:.5px}
+.vhead .sub{font-size:12px;color:var(--ink3)}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{width:0}
+/* timeline */
+.tl-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px 18px;flex:none;border-bottom:1px solid #F2F3F6;background:#fff;z-index:2}
+.date-btn{display:flex;align-items:center;gap:4px;font-size:19px;font-weight:700}
+.today-btn{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid #DCDFE6;color:var(--ink2)}
+.devpill{display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;background:#F2F4F7;border:1px solid #E6E8EE}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gray);flex:none}
+.dot.ok{background:var(--green)} .dot.off{background:var(--gray)} .dot.warn{background:var(--red)}
+.dot.xfer{background:var(--orange);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.tl-scroll{flex:1;overflow-y:auto;position:relative;padding-bottom:30px}
+.tl-scroll::-webkit-scrollbar{width:0}
+.row{display:flex;align-items:stretch}
+.strip{width:25px;flex:none;display:flex;gap:1.5px;padding-left:3px}
+.lane{width:4px;position:relative;background:rgba(30,40,60,.035)}
+.band{position:absolute;left:0;width:4px;top:7px;bottom:7px;border-radius:2px;padding:0}
+.band::before{content:"";position:absolute;inset:-2px -3px}
+.band.solid{background:var(--c)}
+.band.hollow{border:1.5px solid var(--c);background:#fff}
+.band.stripe{border:1px solid var(--c);background:repeating-linear-gradient(135deg,var(--c) 0 2px,#fff 2px 4px)}
+.rowbody{flex:1;min-width:0;padding:5px 14px 5px 6px}
+.day-head{padding:16px 0 6px}
+.dh-row{display:flex;align-items:baseline;gap:8px}
+.dh-date{font-size:15px;font-weight:700}
+.dh-count{font-size:12px;color:var(--ink3)}
+.dh-sum{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.5}
+.next-banner{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--main-soft);color:var(--main);font-size:13px}
+.next-banner b{font-weight:600}
+.next-banner .go{margin-left:auto;font-weight:600;white-space:nowrap}
+.now{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--red);font-weight:600}
+.now::after{content:"";flex:1;height:1px;background:#F3C9C9}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--ink3);padding:8px 10px;border-radius:10px;background:var(--bg);align-items:center}
+.legend i{display:inline-block;width:4px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:3px}
+.legend .x{margin-left:auto;color:var(--ink3);font-size:11px}
+.card{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.card:active{background:#FAFBFC}
+.c-top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+.c-top .time{font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:500}
+.chipdev{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--ink2);padding:1px 6px;border-radius:6px;background:#F3F4F7}
+.chipdev i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.badge{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.badge.done{color:var(--green);background:#E8F6EF}
+.badge.proc{color:var(--ink3);background:#F0F1F4}
+.badge.pend{color:var(--orange);background:#FDF1E5}
+.c-title{font-size:15.5px;font-weight:600;margin-top:4px}
+.c-people{font-size:12px;color:var(--ink3);margin-top:1px}
+.c-points{list-style:none;margin-top:6px;font-size:13px;color:var(--ink2)}
+.c-points li{position:relative;padding-left:11px;margin-top:2px}
+.c-points li::before{content:"";position:absolute;left:1px;top:8px;width:4px;height:4px;border-radius:50%;background:#C4C9D2}
+.c-foot{display:flex;gap:10px;margin-top:8px;font-size:11.5px;color:var(--ink3)}
+.c-foot span{display:inline-flex;align-items:center;gap:3px}
+.card.compact{padding:9px 12px}
+.card.compact .c-title{font-size:14.5px;margin-top:2px}
+.card.compact .c-line{font-size:12.5px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skel{background:#F7F8FA;border:1px dashed #DCDFE6}
+.sk{height:10px;border-radius:5px;background:linear-gradient(90deg,#ECEEF2,#F6F7F9,#ECEEF2);background-size:200% 100%;animation:shim 1.4s infinite;margin-top:8px}
+@keyframes shim{to{background-position:-200% 0}}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid #D3D7DF;border-top-color:var(--main);animation:rot .8s linear infinite;display:inline-block;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.pendcard{border:1.5px dashed #F0C99E;background:#FFFBF6}
+.pendcard .note{font-size:12.5px;color:var(--ink2);margin-top:5px}
+.linkbtn{color:var(--main);font-size:12.5px;font-weight:500}
+.tl-end{text-align:center;font-size:12px;color:var(--ink3);padding:20px 0 10px}
+.tip{position:absolute;z-index:60;background:#1F2430;color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+/* sheets & panels */
+.backdrop{position:absolute;inset:0;background:rgba(15,20,35,.32);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.devpanel{position:absolute;left:8px;right:8px;top:36px;z-index:41;background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(20,30,60,.22);transform:translateY(-120%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:calc(100% - 120px);overflow-y:auto;padding:14px 16px 16px}
+.devpanel.on{transform:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#fff;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:80%;overflow-y:auto;padding:10px 18px 26px}
+.sheet.on{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:#DCDFE6;margin:0 auto 12px}
+.p-title{display:flex;align-items:center;font-size:16px;font-weight:700;margin-bottom:10px}
+.p-title .x{margin-left:auto;color:var(--ink3)}
+.p-sec{font-size:12px;color:var(--ink3);font-weight:600;margin:14px 0 6px;letter-spacing:.5px}
+.macrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13.5px}
+.devrow{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F2F3F6;align-items:flex-start}
+.devrow:last-child{border-bottom:0}
+.devrow .sw{width:4px;align-self:stretch;border-radius:2px}
+.devrow .nm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+.devrow .meta{font-size:12px;color:var(--ink3);margin-top:2px}
+.devrow .st{font-size:12px;font-weight:500}
+.bar{height:5px;border-radius:3px;background:#EEF0F3;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--orange);border-radius:3px;transition:width .4s}
+.bar.ind>i{width:40%!important;background:repeating-linear-gradient(135deg,var(--main) 0 4px,#9FB0F5 4px 8px);animation:ind 1.3s linear infinite}
+@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.qrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px solid #F2F3F6}
+.qrow:last-child{border-bottom:0}
+.qst{font-size:11px;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.smallbtn{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #DCDFE6;color:var(--ink2);white-space:nowrap;background:#fff}
+.smallbtn.pri{background:var(--main);border-color:var(--main);color:#fff}
+/* calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .wd{font-size:11px;color:var(--ink3);padding:4px 0}
+.cal-d{height:42px;border-radius:10px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
+.cal-d.has{font-weight:600}
+.cal-d.today{border:1.5px solid var(--main);color:var(--main)}
+.cal-d.dim{color:#C9CDD5}
+.cal-d .ds{display:flex;gap:2px;height:4px}
+.cal-d .ds i{width:4px;height:4px;border-radius:50%}
+/* page stack */
+#pages{position:absolute;left:0;right:0;top:30px;bottom:0;pointer-events:none;z-index:30}
+.page{position:absolute;inset:0;background:#fff;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;pointer-events:auto;box-shadow:-8px 0 24px rgba(20,30,60,.08)}
+.page.in{transform:none}
+.nav{display:flex;align-items:center;gap:6px;padding:10px 10px 8px 6px;flex:none;position:relative}
+.nav .back{padding:6px;color:var(--main)}
+.nav-title{flex:1;min-width:0}
+.nav-title b{display:block;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-title small{display:block;font-size:12px;color:var(--ink3)}
+.nav .more{padding:6px;color:var(--ink2)}
+.menu{position:absolute;right:12px;top:48px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.18);z-index:5;padding:6px 0;min-width:140px;display:none}
+.menu.on{display:block}
+.menu button{display:block;width:100%;padding:10px 16px;font-size:14px}
+.menu button:active{background:var(--bg)}
+.seg{display:flex;margin:0 14px;padding:3px;border-radius:10px;background:#F1F2F5;flex:none}
+.seg button{flex:1;text-align:center;font-size:13px;padding:6px 0;border-radius:8px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(20,30,60,.1)}
+.pbody{flex:1;overflow-y:auto;padding:14px 16px 20px}
+.pbody::-webkit-scrollbar{width:0}
+.sec-t{font-size:12.5px;font-weight:700;color:var(--ink3);margin:16px 0 8px;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.sec-t:first-child{margin-top:2px}
+.blist{list-style:none}
+.blist li{position:relative;padding:7px 0 7px 14px;font-size:14.5px;border-bottom:1px solid #F4F5F7}
+.blist li::before{content:"";position:absolute;left:2px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--main)}
+.decision{padding:10px 12px;border-radius:12px;background:#F2FAF6;border:1px solid #D4EEDF;font-size:14px;margin-bottom:6px;display:flex;gap:8px}
+.decision .k{color:var(--green);font-weight:700;font-size:12px;white-space:nowrap;margin-top:1px}
+.markrow{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:var(--bg);margin-bottom:6px;width:100%;font-size:13.5px}
+.markrow .t{font-variant-numeric:tabular-nums;color:var(--main);font-weight:600;font-size:12.5px}
+.confirm{border:1px solid #F3D9BC;background:#FFFAF4;border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.confirm .q{font-size:14px;font-weight:500}
+.confirm .q small{display:block;font-size:11.5px;color:var(--orange);font-weight:600;margin-bottom:2px}
+.confirm .acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.confirm.done{background:#F4FAF7;border-color:#D4EEDF}
+.line{display:flex;gap:8px;padding:9px 8px;border-radius:10px;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none}
+.line.on{background:var(--main-soft)}
+.line .lm{width:54px;flex:none}
+.line .lt{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.line .ls{font-size:12px;font-weight:600;color:var(--ink2);margin-top:1px}
+.line .ls.me{color:var(--main)}
+.line .tx{flex:1;font-size:14.5px;line-height:1.55}
+.line .lmore{color:var(--ink3);padding:0 4px;align-self:flex-start;font-size:16px;line-height:1.2;letter-spacing:1px}
+.line .flag{color:var(--orange)}
+.hint{font-size:12px;color:var(--ink3);background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.player{flex:none;border-top:1px solid var(--line);padding:10px 16px 22px;display:flex;align-items:center;gap:10px;background:#fff}
+.pbtn{width:40px;height:40px;border-radius:50%;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.pbtn.dis{background:#C9CDD5}
+.prog{flex:1;height:22px;display:flex;align-items:center;cursor:pointer}
+.prog .tr{height:4px;border-radius:2px;background:#E6E8EE;width:100%;position:relative}
+.prog .fi{position:absolute;left:0;top:0;bottom:0;background:var(--main);border-radius:2px}
+.prog .kn{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--main);transform:translate(-50%,-50%)}
+.ptime{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed{font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;background:#F1F2F5}
+.spk{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F4F5F7}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex:none}
+.spk .nm{font-size:14.5px;font-weight:600}
+.spk .rl{font-size:12px;color:var(--ink3)}
+.spk .pc{margin-left:auto;font-size:12px;color:var(--ink3);width:70px}
+.empty{text-align:center;color:var(--ink3);font-size:13.5px;padding:34px 16px;line-height:1.7}
+.procbox{text-align:center;padding:40px 18px;color:var(--ink2);font-size:14px;line-height:1.7}
+.procbox .spin{width:26px;height:26px;border-width:3px;margin-bottom:12px}
+/* todos */
+.filt{display:flex;gap:6px;padding:0 16px 8px;flex:none;overflow-x:auto}
+.filt::-webkit-scrollbar{height:0}
+.fchip{font-size:12.5px;padding:5px 12px;border-radius:999px;background:#F1F2F5;color:var(--ink2);white-space:nowrap;flex:none}
+.fchip.on{background:var(--ink);color:#fff}
+.grp{padding:0 16px}
+.grp-t{font-size:13px;font-weight:700;margin:16px 0 6px;display:flex;align-items:center;gap:6px}
+.grp-t .n{font-size:12px;color:var(--ink3);font-weight:500}
+.grp-t.sug{color:var(--orange)}
+.todo{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #F2F3F6}
+.chk{width:22px;height:22px;border-radius:50%;border:1.8px solid #C4C9D2;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:1px}
+.chk.on{background:var(--green);border-color:var(--green)}
+.tmain{flex:1;min-width:0}
+.ttitle{font-size:14.5px;font-weight:500}
+.todo.done .ttitle{text-decoration:line-through;color:var(--ink3)}
+.tmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11.5px}
+.who{padding:1px 7px;border-radius:6px;font-weight:500}
+.who.mine{background:#EEF1FE;color:var(--main)}
+.who.theirs{background:#E9F6F5;color:#178581}
+.who.self{background:#F2F3F6;color:var(--ink2)}
+.due{color:var(--ink3);padding:1px 0}
+.due.hot{color:var(--red);font-weight:500}
+.src{display:block;margin-top:5px;font-size:12px;color:var(--ink3);text-align:left;line-height:1.45}
+.src b{color:var(--main);font-weight:500}
+.sugcard{border:1px dashed #EDC59B;background:#FFFBF6;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.sugcard .acts{display:flex;gap:8px;margin-top:8px}
+.conf{font-size:11px;padding:1px 6px;border-radius:6px}
+.conf.lo{background:#FDF1E5;color:var(--orange)}
+.conf.hi{background:#E8F6EF;color:var(--green)}
+.fab{width:36px;height:36px;border-radius:50%;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;margin-left:auto}
+/* find */
+.macst{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);padding:4px 10px;border-radius:999px;background:var(--bg)}
+.sbox{margin:0 16px;display:flex;align-items:center;gap:8px;border:1.5px solid #DDE1E8;border-radius:14px;padding:9px 10px 9px 12px;background:#fff;flex:none}
+.sbox:focus-within{border-color:var(--main)}
+.sbox input{flex:1;border:0;outline:0;font-size:15px;min-width:0;background:transparent}
+.sbox .go{width:30px;height:30px;border-radius:9px;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.sbox .clr{color:var(--ink3)}
+.shint{font-size:11.5px;color:var(--ink3);padding:6px 18px 0;flex:none}
+.scopes{display:flex;gap:6px;padding:10px 16px 6px;overflow-x:auto;flex:none}
+.scopes::-webkit-scrollbar{height:0}
+.scope{font-size:12.5px;padding:5px 10px;border-radius:9px;border:1px solid #E1E4EA;white-space:nowrap;display:flex;align-items:center;gap:3px;color:var(--ink2);flex:none}
+.scope.on{border-color:var(--main);color:var(--main);background:var(--main-soft)}
+.offrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3);padding:4px 18px 0;flex:none}
+.switch{width:36px;height:21px;border-radius:11px;background:#D5D9E0;position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch.on{background:var(--orange)}
+.switch.on::after{transform:translateX(15px)}
+.fbody{padding:6px 16px 24px}
+.rec{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #F2F3F6;width:100%;font-size:14px;color:var(--ink2)}
+.rec .ic{color:var(--ink3)}
+.askcard{width:100%;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--main-soft);color:var(--main);font-size:14px;margin-top:4px}
+.askcard b{font-weight:600}
+.rescount{font-size:12px;color:var(--ink3);margin:6px 0 4px}
+.rgroup{margin-top:10px}
+.rg-h{font-size:12px;color:var(--ink3);display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.rg-h b{color:var(--ink);font-weight:600;font-size:13px}
+.rline{display:flex;gap:8px;padding:8px 8px;border-radius:10px;width:100%;font-size:14px;line-height:1.5}
+.rline:active{background:var(--bg)}
+.rline .t{font-size:11.5px;color:var(--ink3);width:62px;flex:none;font-variant-numeric:tabular-nums;padding-top:1px}
+.rline .t b{display:block;color:var(--ink2);font-weight:600}
+mark{background:#FFE9A8;color:inherit;border-radius:3px;padding:0 1px}
+.qa{margin-top:14px}
+.qbub{margin-left:auto;max-width:85%;background:var(--main);color:#fff;padding:8px 12px;border-radius:14px 14px 4px 14px;font-size:14px;width:fit-content}
+.abox{margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.abox .by{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.abox .ans{font-size:14.5px;line-height:1.6;white-space:pre-line}
+.wait{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--orange);background:#FDF1E5;padding:3px 9px;border-radius:999px}
+.cite{display:block;width:100%;margin-top:8px;border-left:3px solid var(--main);background:var(--bg);border-radius:0 10px 10px 0;padding:8px 10px;font-size:13px}
+.cite .cm{font-size:11.5px;color:var(--ink3)}
+.cite .cq{margin-top:2px;color:var(--ink)}
+.dots3{display:inline-flex;gap:3px}
+.dots3 i{width:5px;height:5px;border-radius:50%;background:var(--ink3);animation:bnc 1s infinite}
+.dots3 i:nth-child(2){animation-delay:.15s}.dots3 i:nth-child(3){animation-delay:.3s}
+@keyframes bnc{50%{opacity:.2}}
+/* prep */
+.calrow{display:flex;align-items:center;gap:8px;margin:0 16px 4px;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:12.5px;color:var(--ink2);flex:none}
+.evday{font-size:13px;font-weight:700;margin:16px 16px 8px;color:var(--ink2)}
+.evcard{display:flex;gap:12px;margin:0 16px 10px;padding:12px;border-radius:16px;border:1px solid var(--line);background:#fff;width:calc(100% - 32px);box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.evtime{width:50px;flex:none;text-align:center;border-right:1px solid var(--line);padding-right:10px}
+.evtime b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.evtime small{font-size:11px;color:var(--ink3)}
+.evmain{flex:1;min-width:0}
+.evtitle{font-size:15.5px;font-weight:600}
+.evppl{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:12px;color:var(--ink3)}
+.av.sm{width:20px;height:20px;font-size:10px}
+.evstat{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.evstat span{font-size:11.5px;padding:2px 8px;border-radius:6px;background:#F3F4F7;color:var(--ink2)}
+.evstat span.warn{background:#FDF1E5;color:var(--orange)}
+.cd{font-size:11.5px;color:var(--main);font-weight:600;white-space:nowrap}
+.emptycal{margin:30px 22px;padding:28px 20px;border:1.5px dashed #DCDFE6;border-radius:18px;text-align:center}
+.emptycal h3{font-size:16px;margin:12px 0 6px}
+.emptycal p{font-size:13px;color:var(--ink3);line-height:1.7}
+.bigbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:#fff;border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:600;margin-top:16px;text-align:center}
+.bigbtn.ghost{background:var(--main-soft);color:var(--main)}
+.ppl{display:flex;flex-direction:column;gap:2px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 0}
+.prow .nm{font-size:14.5px;font-weight:600}
+.prow .rl{font-size:12px;color:var(--ink3)}
+.lastc{display:block;width:100%;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:6px;font-size:13.5px}
+.lastc .lm{font-size:11.5px;color:var(--ink3);display:flex;gap:6px;align-items:center}
+.lastc .lm b{color:var(--main);font-weight:600}
+.lastc .lq{margin-top:3px;color:var(--ink)}
+.prom{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #F2F3F6}
+.prom .pt{flex:1;font-size:14px}
+.prom .pt small{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.prom.done .pt{color:var(--ink3);text-decoration:line-through}
+.numgrid{display:grid;grid-template-columns:1fr;gap:6px}
+.num{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:12px;border:1px solid var(--line);width:100%}
+.num .k{font-size:12px;color:var(--ink3);width:58px;flex:none}
+.num .v{flex:1;font-size:14px;font-weight:600}
+.num .s{font-size:11px;color:var(--main);white-space:nowrap}
+.tp{counter-reset:tp;list-style:none}
+.tp li{counter-increment:tp;position:relative;padding:8px 0 8px 30px;font-size:14px;border-bottom:1px solid #F4F5F7}
+.tp li::before{content:counter(tp);position:absolute;left:0;top:8px;width:20px;height:20px;border-radius:50%;background:var(--main-soft);color:var(--main);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bfoot{flex:none;display:flex;gap:8px;padding:10px 16px 22px;border-top:1px solid var(--line)}
+.bfoot button{flex:1;text-align:center;border-radius:12px;padding:11px 0;font-size:14px;font-weight:600}
+.bfoot .a{background:var(--main-soft);color:var(--main)}
+.bfoot .b{background:var(--main);color:#fff}
+.bfoot .b.on{background:var(--green)}
+/* modal & toast */
+.modal{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-46%) scale(.96);z-index:52;background:#fff;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(20,30,60,.25);opacity:0;pointer-events:none;transition:all .2s}
+.modal.on{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.mback{position:absolute;inset:0;background:rgba(15,20,35,.35);z-index:51;opacity:0;pointer-events:none;transition:opacity .2s}
+.mback.on{opacity:1;pointer-events:auto}
+.modal h3{font-size:16px;margin-bottom:10px}
+.modal .orig{font-size:13.5px;background:var(--bg);border-radius:10px;padding:8px 10px;color:var(--ink2);margin-bottom:10px}
+.modal label{display:block;font-size:12px;color:var(--ink3);margin:8px 0 4px}
+.modal input[type=text]{width:100%;border:1px solid #DCDFE6;border-radius:10px;padding:8px 10px;font-size:14px;outline:0}
+.modal input[type=text]:focus{border-color:var(--main)}
+.spchips{display:flex;flex-wrap:wrap;gap:6px}
+.spchips button{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #DCDFE6}
+.spchips button.on{background:var(--main);border-color:var(--main);color:#fff}
+.macts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.macts button{text-align:center;border-radius:12px;padding:10px 0;font-size:14px;font-weight:600}
+.macts .p{background:var(--main);color:#fff}
+.macts .s{background:var(--main-soft);color:var(--main)}
+.macts .c{color:var(--ink3);font-weight:500}
+.idea p{font-size:13.5px;line-height:1.65;color:var(--ink2);margin-bottom:6px;padding-left:16px;position:relative}
+.idea p::before{content:"";position:absolute;left:3px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--main)}
+.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1F2430;color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;z-index:70;opacity:0;pointer-events:none;transition:all .25s;display:flex;gap:12px;align-items:center;max-width:340px;width:max-content}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#9FB0F5;font-weight:600;font-size:13px;white-space:nowrap}
+.opt{display:flex;align-items:center;width:100%;padding:12px 4px;border-bottom:1px solid #F2F3F6;font-size:15px}
+.opt.on{color:var(--main);font-weight:600}
+.opt .ic{margin-left:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="ideabar">
+      <span class="clock">16:40</span>
+      <span class="tag">思路 B：用户的任务（Jobs to be done）</span>
+      <button class="ibtn" id="ideaBtn">ⓘ 思路</button>
+    </div>
+    <div class="screen">
+      <section class="view on" id="v-timeline"></section>
+      <section class="view" id="v-find"></section>
+      <section class="view" id="v-todo"></section>
+      <section class="view" id="v-prep"></section>
+    </div>
+    <nav class="tabbar" id="tabbar"></nav>
+    <div id="pages"></div>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="devpanel" id="devpanel"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="mback" id="mback"></div>
+    <div class="modal" id="modal"></div>
+    <div class="tip" id="tip"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="demo-links">
+    <a href="index.html">总览 index</a>
+    <a href="a-time.html">A 时间</a>
+    <a href="f-confirm.html">F 确认</a>
+    <a href="b-jobs.html" class="cur">B 任务（本页）</a>
+    <a href="c-objects.html">C 物件</a>
+    <a href="d-frequency.html">D 频率</a>
+    <a href="e-interaction.html">E 互动</a>
+  </div>
+  <div class="fict">示范资料皆为虚构</div>
+</div>
+
+<script>
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function tm(t){const p=t.split(':').map(Number);return p[0]*60+p[1];}
+function fmtSec(s){s=Math.max(0,Math.round(s));const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0');}
+const ICONS={
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  chevd:'<path d="M6 9l6 6 6-6"/>',
+  chevr:'<path d="M9 5l7 7-7 7"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  more:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
+  play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
+  pause:'<rect x="7" y="5.5" width="3.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5.5" width="3.5" height="13" rx="1" fill="currentColor" stroke="none"/>',
+  timeline:'<path d="M6 3v18"/><circle cx="6" cy="7.5" r="2" fill="currentColor"/><circle cx="6" cy="16.5" r="2" fill="currentColor"/><path d="M11 7.5h9M11 16.5h9"/>',
+  todo:'<rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M8 12l3 3 5-6"/>',
+  prep:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5h6v2M3 12.5h18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  flag:'<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>',
+  send:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  mac:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  hist:'<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/><path d="M12 8v4l3 2"/>',
+  quote:'<path d="M7 7h4v4c0 3-2 5-4 6M14 7h4v4c0 3-2 5-4 6"/>'
+};
+function ic(n,s){s=s||18;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[n]+'</svg>';}
+
+/* ================= data ================= */
+const DEV={
+  r7:{name:'录音卡 R7',color:'#4F6BED'},
+  bean:{name:'录音豆',color:'#8E6BE8'},
+  watch:{name:'手表',color:'#1FA5A0'},
+  phone:{name:'手机',color:'#E8913A'}
+};
+const DEVORDER=['r7','bean','watch','phone'];
+const devState={
+  r7:{status:'ok',battery:72,pending:0,progress:null,last:'16:38'},
+  bean:{status:'xfer',battery:45,pending:2,progress:60,last:'传输中'},
+  watch:{status:'warn',battery:18,pending:1,progress:null,last:'11:02'},
+  phone:{status:'ok',battery:null,pending:0,progress:null,last:'刚刚'}
+};
+const queue=[
+  {state:'proc',title:'15:20–16:05 产品周会',note:'录音豆・预计约 6 分钟'},
+  {state:'wait',title:'16:10–16:30 随口备忘',note:'手表・等手表连接后传送'}
+];
+const PEOPLE={
+  '王先生':{role:'客户・晨光科技采购',color:'#4F6BED'},
+  '林小姐':{role:'同事・设计',color:'#8E6BE8'},
+  '陈经理':{role:'主管',color:'#1FA5A0'},
+  '阿哲':{role:'朋友',color:'#E8913A'},
+  '妈妈':{role:'家人・手机通话',color:'#D96B9B'},
+  '我':{role:'你',color:'#5C6370'}
+};
+function L(t,sp,text,mark){return {t:t,sp:sp,text:text,mark:!!mark};}
+const SCENES=[
+ {id:'s1',day:'12/23',start:'09:10',end:'09:40',title:'通勤随口备忘',devices:['phone'],status:'done',people:['我'],project:'OneOnly Mic App 改版',
+  points:['想到首页可以用时间轴','记得买妈妈的生日礼物'],decisions:[],
+  transcript:[L('09:12','我','今天要记得，App 首页也许可以直接用时间轴。'),L('09:15','我','一打开就看到今天发生了什么，设备状态不用占一整页。'),L('09:31','我','还有，妈妈生日快到了，这周要买礼物。'),L('09:33','我','可以考虑买保暖的围巾。')]},
+ {id:'s2',day:'12/23',start:'10:00',end:'11:05',title:'和王先生的报价会议',devices:['r7'],status:'done',people:['王先生','我'],project:'晨光科技报价',
+  points:['王先生希望单价降 5%','周五前要新报价','决定先给 3% 加延长保固'],decisions:['报价先给 3% 加延长保固'],
+  transcript:[L('10:02','王先生','今天主要想谈一下新的报价。'),L('10:03','我','好的，上次的方案您觉得哪里需要调整？'),L('10:05','王先生','单价的部分，我们希望可以再降 5%。',1),L('10:06','我','5% 有点困难，我们内部要再评估。'),L('10:12','王先生','如果有延长保固，我们也可以考虑。'),L('10:15','我','那我们先以 3% 加延长保固来规划看看。'),L('10:24','王先生','可以，周五前给我新的报价可以吗？',1),L('10:25','我','没问题，周五前寄给您。')]},
+ {id:'s3',day:'12/23',start:'11:30',end:'12:00',title:'和林小姐讨论 App 首页',devices:['bean'],status:'done',people:['林小姐','我'],project:'OneOnly Mic App 改版',
+  points:['林小姐建议设备状态改成右上角小点','时间轴左侧加窄条'],decisions:['首页改成时间轴，设备状态用右上角小点'],
+  transcript:[L('11:32','林小姐','我看了你早上的草图，首页用时间轴我觉得可以。'),L('11:36','林小姐','设备连接状态不用做成一整页，放右上角几个小点就好。'),L('11:38','我','点开再看每台设备的细节？'),L('11:41','林小姐','对，然后时间轴左边可以加一条很窄的条，看哪台设备在录。'),L('11:50','我','好，那我晚点把首页截图传给你。')]},
+ {id:'s4',day:'12/23',start:'14:00',end:'15:10',title:'晨光科技技术说明',devices:['r7','bean'],status:'done',people:['王先生','陈经理','我'],project:'晨光科技报价',
+  points:['对方 IT 担心资料上云','强调全部在本地 Mac 处理是卖点','陈经理会确认折扣上限'],decisions:[],
+  transcript:[L('14:03','陈经理','今天主要跟各位说明系统架构。'),L('14:10','王先生','我们 IT 比较担心的是，录音资料会不会上云端。'),L('14:12','我','不会，所有录音和分析都在客户自己的 Mac 上处理。'),L('14:20','王先生','这点对辰光科技很重要，我回去会跟 IT 说明。'),L('14:41','陈经理','折扣上限的部分，我回去确认后再告诉你。'),L('14:43','我','好，那我等您消息再寄报价。'),L('14:58','王先生','如果都在本地处理，我们内部审核会快很多。')]},
+ {id:'s5',day:'12/23',start:'15:20',end:'16:05',title:'产品周会',devices:['bean'],status:'proc',people:[],project:'OneOnly Mic App 改版',points:[],decisions:[],transcript:[]},
+ {id:'s6',day:'12/23',start:'16:10',end:'16:30',title:'随口备忘',devices:['watch'],status:'pending',people:[],project:'其他',points:[],decisions:[],transcript:[]},
+
+ {id:'p1',day:'12/22',start:'10:00',end:'10:30',title:'和陈经理一对一',devices:['r7'],status:'done',people:['陈经理','我'],project:'OneOnly Mic App 改版',
+  points:['陈经理希望 1 月初看到 App 改版时程','晨光科技的报价毛利要守住'],decisions:[],
+  transcript:[L('10:04','陈经理','App 改版的时程，1 月初可以给我吗？'),L('10:05','我','可以，我 1 月第一周提交。'),L('10:18','陈经理','晨光那边的报价，毛利要守住，折扣别给太多。')]},
+ {id:'p2',day:'12/22',start:'13:20',end:'13:35',title:'读书笔记口述',devices:['phone'],status:'done',people:['我'],project:'其他',
+  points:['习惯养成：环境设计比意志力重要'],decisions:[],
+  transcript:[L('13:21','我','今天读到的重点：想养成习惯，改环境比靠意志力有效。'),L('13:30','我','可以把录音卡放在包包固定的位置，出门就顺手带。')]},
+ {id:'p3',day:'12/22',start:'20:10',end:'20:30',title:'和妈妈通话',devices:['phone'],status:'done',people:['妈妈','我'],project:'其他',
+  points:['妈妈说最近天气冷','生日想全家一起吃饭'],decisions:[],
+  transcript:[L('20:12','妈妈','最近天气好冷，你那边有没有穿暖一点？'),L('20:20','妈妈','生日那天不用买什么，大家一起吃个饭就好。'),L('20:21','我','好，礼物我还是会准备。')]},
+
+ {id:'q1',day:'12/19',start:'09:30',end:'09:45',title:'周末计划口述',devices:['phone'],status:'done',people:['我'],project:'其他',
+  points:['周末整理年末要寄的卡片'],decisions:[],transcript:[L('09:31','我','这个周末把年末要寄的卡片整理好。')]},
+ {id:'q2',day:'12/19',start:'11:00',end:'11:40',title:'和林小姐视讯看设计稿',devices:['bean'],status:'done',people:['林小姐','我'],project:'OneOnly Mic App 改版',
+  points:['现在的设备页太占空间'],decisions:[],transcript:[L('11:06','林小姐','现在的设备页太占空间了，大家其实只想知道有没有连上。')]},
+ {id:'q3',day:'12/19',start:'12:30',end:'13:20',title:'和阿哲吃午餐',devices:['phone'],status:'done',people:['阿哲','我'],project:'年末聚餐',
+  points:['阿哲提议 23 号晚上年末聚餐','阿哲想吃火锅'],decisions:[],
+  transcript:[L('12:41','阿哲','年末聚餐就约 23 号晚上吧？'),L('12:44','阿哲','我想吃火锅，林小姐应该也可以。'),L('12:45','我','好，我再找找看餐厅。')]},
+ {id:'q4',day:'12/19',start:'15:00',end:'15:20',title:'逛电器行口述笔记',devices:['phone'],status:'done',people:['我'],project:'其他',
+  points:['看了别家的录音笔，比录音卡厚很多'],decisions:[],transcript:[L('15:04','我','这台录音笔比我们的录音卡厚很多，也没有自动同步。')]},
+ {id:'q5',day:'12/19',start:'18:05',end:'18:15',title:'随口备忘',devices:['watch'],status:'done',people:['我'],project:'晨光科技报价',
+  points:['下周先准备王先生的报价架构'],decisions:[],transcript:[L('18:06','我','下周记得先把王先生的报价架构准备好。')]},
+
+ {id:'r1',day:'12/18',start:'10:00',end:'10:50',title:'和王先生第一次会议',devices:['r7'],status:'done',people:['王先生','我'],project:'晨光科技报价',
+  points:['王先生提到预算上限','要求下周提供报价'],decisions:[],
+  transcript:[L('10:06','王先生','我们今年这个专案的预算有上限，不能超过原本的规划。'),L('10:15','王先生','下周可以先给我一份报价吗？'),L('10:16','我','可以，下周给您。')]},
+ {id:'r2',day:'12/18',start:'13:00',end:'13:30',title:'App 改版脑力激荡',devices:['bean'],status:'done',people:['林小姐','我'],project:'OneOnly Mic App 改版',
+  points:['手机只负责收集和显示，AI 都在 Mac'],decisions:[],transcript:[L('13:08','我','手机只负责收集和显示结果，运算都交给家里的 Mac。')]},
+ {id:'r3',day:'12/18',start:'16:00',end:'16:20',title:'和阿哲通话',devices:['phone'],status:'done',people:['阿哲','我'],project:'年末聚餐',
+  points:['阿哲问年末有没有空聚聚'],decisions:[],transcript:[L('16:02','阿哲','年末要不要找林小姐一起吃个饭？')]},
+ {id:'r4',day:'12/18',start:'21:00',end:'21:10',title:'读书笔记口述',devices:['phone'],status:'done',people:['我'],project:'其他',
+  points:['把大目标拆成每天的小步骤'],decisions:[],transcript:[L('21:02','我','把大目标拆成每天十分钟的小步骤。')]}
+];
+const SC={};SCENES.forEach(s=>SC[s.id]=s);
+const DAYS=[
+ {key:'12/23',label:'12月23日 周三',head:'今天・12月23日 周三',summary:'晨光科技报价：先给 3%＋延长保固，周五前寄；首页改成时间轴、设备状态放右上角。',ids:['s6','s5','s4','s3','s2','s1']},
+ {key:'12/22',label:'12月22日 周二',head:'昨天・12月22日 周二',summary:'陈经理要 1 月初的改版时程、提醒报价守住毛利；妈妈说生日想全家吃饭。',ids:['p3','p2','p1']},
+ {key:'12/19',label:'12月19日 周六',head:'12月19日 周六',summary:'阿哲提议 23 号晚上聚餐（想吃火锅）；和林小姐视讯，她觉得设备页太占空间。',ids:['q5','q4','q3','q2','q1']},
+ {key:'12/18',label:'12月18日 周五',head:'12月18日 周五',summary:'第一次见王先生：预算有上限，要求下周给报价。',ids:['r4','r3','r2','r1']}
+];
+const DAYNAME={'12/23':'今天','12/22':'昨天','12/19':'12/19','12/18':'12/18'};
+
+let TODOS=[
+ {id:'t1',title:'周五前寄新报价给王先生',kind:'mine',who:'王先生',group:'week',due:'周五 12/25',hot:false,src:{scene:'s2',line:6},done:false},
+ {id:'t2',title:'准备延长保固条款',kind:'mine',who:'王先生',group:'today',due:'明天 10:00 电话前',hot:true,src:{scene:'s2',line:5},done:false},
+ {id:'t3',title:'陈经理要确认折扣上限',kind:'theirs',who:'陈经理',group:'today',due:'等待中・明天电话前需要',hot:true,src:{scene:'s4',line:4},done:false},
+ {id:'t4',title:'买妈妈的生日礼物',kind:'self',who:'',group:'week',due:'本周',hot:false,src:{scene:'s1',line:2},done:false},
+ {id:'t7',title:'提交 App 改版时程给陈经理',kind:'mine',who:'陈经理',group:'later',due:'1 月第一周',hot:false,src:{scene:'p1',line:1},done:false},
+ {id:'t5',title:'把首页截图传给林小姐',kind:'mine',who:'林小姐',group:'sug',conf:'hi',due:'',src:{scene:'s3',line:4},done:false},
+ {id:'t6',title:'查一下聚餐餐厅',kind:'self',who:'',group:'sug',conf:'lo',due:'',src:{scene:'q3',line:2},done:false}
+];
+const EVENTS=[
+ {id:'e1',dayLabel:'今天',date:'12/23（三）',time:'18:30',dur:'约 2 小时',title:'年末聚餐',people:['阿哲','林小姐'],cd:'1 小时 50 分后',place:'地点：还没定',
+  last:[{scene:'s3',line:4,who:'林小姐',note:'今天 11:30 讨论 App 首页'},{scene:'q3',line:1,who:'阿哲',note:'12/19 午餐'},{scene:'r3',line:0,who:'阿哲',note:'12/18 通话'}],
+  promises:['t5','t6'],
+  nums:[{k:'时间',v:'12/23 晚上（阿哲 12/19 提议）',scene:'q3',line:0},{k:'想吃',v:'火锅（阿哲）',scene:'q3',line:1}],
+  points:['餐厅还没确认：出门前先查一下（这条待办建议信心低，可能已经订好了）','林小姐：可以当面给她看首页截图，聊右上角小点和左侧窄条的做法','轻松场合，工作的事点到为止'],
+  ask:'阿哲上次说想吃什么？'},
+ {id:'e2',dayLabel:'明天',date:'12/24（四）',time:'10:00',dur:'约 30 分・电话',title:'和王先生电话确认报价',people:['王先生'],cd:'明天',place:'电话',
+  last:[{scene:'s2',line:6,who:'王先生',note:'今天 10:00 报价会议'},{scene:'s4',line:1,who:'王先生',note:'今天 14:00 技术说明'},{scene:'r1',line:0,who:'王先生',note:'12/18 第一次会议'}],
+  promises:['t1','t2','t3'],
+  nums:[{k:'对方要求',v:'单价希望降 5%',scene:'s2',line:2},{k:'目前提案',v:'3%＋延长保固',scene:'s2',line:5},{k:'期限',v:'周五（12/25）前寄新报价',scene:'s2',line:6},{k:'预算',v:'有上限，不超过原本规划',scene:'r1',line:0},{k:'折扣上限',v:'等陈经理确认',scene:'s4',line:4}],
+  points:['先确认「3%＋延长保固」方向对方可以接受','折扣上限还在等陈经理：电话前先问一下，不要先答应超过 3%','再提一次「全部在本地 Mac 处理」，回应对方 IT 对上云的疑虑','确认周五新报价的收件人与格式'],
+  ask:'12 月和王先生谈过哪些报价？'},
+ {id:'e3',dayLabel:'下周',date:'12/28（一）',time:'10:30',dur:'约 30 分',title:'和陈经理一对一',people:['陈经理'],cd:'5 天后',place:'会议室',
+  last:[{scene:'p1',line:0,who:'陈经理',note:'12/22 一对一'},{scene:'s4',line:4,who:'陈经理',note:'今天 14:00 技术说明'}],
+  promises:['t7','t3'],
+  nums:[{k:'晨光报价',v:'对方要 5%，我们提 3%＋延长保固',scene:'s2',line:5},{k:'毛利',v:'陈经理要求守住，折扣别给太多',scene:'p1',line:2},{k:'改版时程',v:'1 月第一周提交',scene:'p1',line:1}],
+  points:['回报晨光科技进度：电话结果与周五寄出的报价','追问折扣上限（如果那时还没回复）','预告 App 改版时程会在 1 月第一周交'],
+  ask:'陈经理最近交代了什么？'}
+];
+
+/* ================= app state ================= */
+const S={tab:'timeline',legend:true,calConnected:true,todoFilter:'all',showDone:false,speakerOK:false,nameOK:null,splitOK:null,
+  find:{q:'',scope:{time:'全部',person:'全部',project:'全部',device:'全部'},offline:false,qa:[],recent:['延长保固','王先生 预算','上周我答应了谁什么？','右上角']},
+  recordE2:false};
+
+/* ================= shell ================= */
+const TABS=[{id:'timeline',name:'时间轴',ic:'timeline'},{id:'find',name:'找',ic:'search'},{id:'todo',name:'待办',ic:'todo'},{id:'prep',name:'准备',ic:'prep'}];
+function renderTabbar(){
+  const sug=TODOS.filter(t=>t.group==='sug').length;
+  $('#tabbar').innerHTML=TABS.map(t=>'<button class="tab'+(S.tab===t.id?' on':'')+'" data-tab="'+t.id+'">'+ic(t.ic,23)+'<span>'+t.name+'</span>'+(t.id==='todo'&&sug?'<span class="bdg">'+sug+'</span>':'')+'</button>').join('');
+}
+function setTab(id){
+  S.tab=id;
+  TABS.forEach(t=>$('#v-'+t.id).classList.toggle('on',t.id===id));
+  renderTabbar();
+  if(id==='todo')renderTodo();
+  if(id==='prep')renderPrep();
+  if(id==='find')renderFind();
+  hideTip();
+}
+$('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){closeAllPages();setTab(b.dataset.tab);}});
+
+/* toast */
+let toastT=null;
+function toast(msg,act,fn){
+  const t=$('#toast');
+  t.innerHTML='<span>'+esc(msg)+'</span>'+(act?'<button>'+esc(act)+'</button>':'');
+  if(act){t.querySelector('button').onclick=()=>{t.classList.remove('on');fn();};}
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),act?4200:2400);
+}
+/* tooltip */
+function showTip(el,text){
+  const tip=$('#tip'),pr=$('#phone').getBoundingClientRect(),r=el.getBoundingClientRect();
+  tip.textContent=text;tip.classList.add('on');
+  let top=r.top-pr.top+r.height/2-14;top=Math.max(40,Math.min(top,pr.height-120));
+  tip.style.left=(r.right-pr.left+8)+'px';tip.style.top=top+'px';
+  clearTimeout(tip._t);tip._t=setTimeout(hideTip,2600);
+}
+function hideTip(){$('#tip').classList.remove('on');}
+/* backdrop / panels */
+function openBackdrop(onclose){const b=$('#backdrop');b.classList.add('on');b.onclick=onclose;}
+function closeBackdrop(){$('#backdrop').classList.remove('on');}
+function openSheet(html,bind){
+  const s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');openBackdrop(closeSheet);if(bind)bind(s);
+}
+function closeSheet(){$('#sheet').classList.remove('on');closeBackdrop();}
+function openModal(html,bind){
+  const m=$('#modal');m.innerHTML=html;m.classList.add('on');$('#mback').classList.add('on');$('#mback').onclick=closeModal;if(bind)bind(m);
+}
+function closeModal(){$('#modal').classList.remove('on');$('#mback').classList.remove('on');}
+
+/* idea panel */
+$('#ideaBtn').onclick=()=>openModal(
+ '<h3>思路 B：用户的任务（Jobs to be done）</h3><div class="idea">'+
+ '<p>出发点：打开 App 的那一刻，用户心里带著一件「要完成的事」，不是想逛资料。</p>'+
+ '<p>归纳出四件最常做的事：回顾发生了什么、找到某段话、处理该做的事、准备接下来的事。</p>'+
+ '<p>一件事＝一个分页：时间轴（回顾）、找（找原话＋问 Mac）、待办（处理）、准备（接下来）。</p>'+
+ '<p>「记忆」不单独成页：它被「找」和「准备」拿来用，用户要的是结果，不是资料库。</p>'+
+ '<p>设备连接只是背景状态，收进首页右上角的小点；「准备」是这个思路独有的：把过去的对话推到下一场会面前。</p>'+
+ '</div><div class="macts"><button class="p" data-close>知道了</button></div>',
+ m=>{m.querySelector('[data-close]').onclick=closeModal;});
+
+/* ================= device panel ================= */
+const STTXT={ok:'已连接',off:'离线',xfer:'传输中',warn:'需要处理'};
+const STCOL={ok:'var(--green)',off:'var(--gray)',xfer:'var(--orange)',warn:'var(--red)'};
+function pillHTML(){return DEVORDER.map(d=>'<span class="dot '+devState[d].status+'" title="'+DEV[d].name+'"></span>').join('');}
+function updatePill(){const p=$('#devPill');if(p)p.innerHTML=pillHTML();}
+function devPanelHTML(){
+  const mac=S.find.offline?'<span class="dot off"></span><span>Mac 连接：<b>离线</b>（示范：在「找」页切换）</span>':'<span class="dot ok"></span><span>Mac 连接：<b>已连接</b>（家中 Mac mini）</span>';
+  let h='<div class="p-title">设备与 Mac<button class="x" data-x>'+ic('x',20)+'</button></div><div class="macrow">'+mac+'</div><div class="p-sec">录音设备</div>';
+  DEVORDER.forEach(d=>{
+    const s=devState[d];let meta=[];
+    meta.push(s.battery!=null?'电量 '+s.battery+'%':'本机');
+    meta.push(s.pending?'待传 '+s.pending+' 个档':'待传 0');
+    meta.push('上次同步 '+s.last);
+    let extra='';
+    if(s.status==='xfer')extra='<div class="bar"><i style="width:'+s.progress+'%"></i></div><div class="meta">传输进度 '+s.progress+'%</div>';
+    if(d==='watch')extra='<div class="meta" style="color:var(--red)">离线・电量低（18%）：16:10–16:30 的录音还在手表上</div><div style="margin-top:6px"><button class="smallbtn" data-watch>怎么处理？</button></div>';
+    h+='<div class="devrow"><span class="sw" style="background:'+DEV[d].color+'"></span><div class="flex1"><div class="nm">'+DEV[d].name+'<span class="st" style="color:'+STCOL[s.status]+'">・'+(d==='watch'?'离线（需要处理）':STTXT[s.status])+'</span></div><div class="meta">'+meta.join('・')+'</div>'+extra+'</div></div>';
+  });
+  h+='<div class="p-sec">Mac 处理伫列</div>';
+  queue.forEach(q=>{
+    const lab=q.state==='proc'?'<span class="qst" style="background:var(--main-soft);color:var(--main)">处理中</span>':'<span class="qst" style="background:#F0F1F4;color:var(--ink3)">排队中</span>';
+    h+='<div class="qrow">'+lab+'<div class="flex1"><div>'+esc(q.title)+'</div><div style="font-size:11.5px;color:var(--ink3)">'+esc(q.note)+'</div>'+(q.state==='proc'?'<div class="bar ind"><i></i></div>':'')+'</div></div>';
+  });
+  h+='<div class="qrow"><span class="qst" style="background:#E8F6EF;color:var(--green)">失败 0</span><div class="flex1" style="color:var(--ink3)">没有失败的工作</div></div>';
+  h+='<div class="p-sec">时间轴左侧色带</div><div class="legend" style="background:var(--bg)">'+DEVORDER.map(d=>'<span><i style="background:'+DEV[d].color+'"></i>'+DEV[d].name+'</span>').join('')+'<span style="width:100%">实心＝已转写　空心＝待处理　斜线＝Mac 处理中</span></div>';
+  return h;
+}
+function openDevPanel(){
+  const p=$('#devpanel');p.innerHTML=devPanelHTML();p.classList.add('on');openBackdrop(closeDevPanel);bindDevPanel();
+}
+function bindDevPanel(){
+  const p=$('#devpanel');
+  p.querySelector('[data-x]').onclick=closeDevPanel;
+  const w=p.querySelector('[data-watch]');if(w)w.onclick=()=>toast('把手表放上充电座；连上手机后会自动把录音传回 Mac');
+}
+function closeDevPanel(){$('#devpanel').classList.remove('on');closeBackdrop();}
+function refreshDevPanel(){const p=$('#devpanel');if(p.classList.contains('on')){p.innerHTML=devPanelHTML();bindDevPanel();}}
+/* simulate transfer */
+setInterval(()=>{
+  const b=devState.bean;if(b.status!=='xfer')return;
+  b.progress=Math.min(100,b.progress+2);
+  if(b.progress>=100){b.status='ok';b.pending=0;b.progress=null;b.last='16:4'+(Math.floor(Math.random()*5)+1);
+    queue.push({state:'wait',title:'录音豆・2 个新档',note:'刚传完，等待 Mac 处理'});
+    toast('录音豆传输完成，2 个档已排入 Mac');}
+  updatePill();refreshDevPanel();
+},1500);
+
+/* ================= timeline ================= */
+function statusText(sc){return sc.status==='done'?'已转写':sc.status==='proc'?'Mac 处理中':'待处理';}
+function stripHTML(sc){
+  return '<div class="strip">'+DEVORDER.map(d=>{
+    if(!sc||sc.devices.indexOf(d)<0)return '<div class="lane"></div>';
+    const cls=sc.status==='done'?'solid':sc.status==='proc'?'stripe':'hollow';
+    return '<div class="lane"><button class="band '+cls+'" style="--c:'+DEV[d].color+'" data-tipt="'+esc(DEV[d].name+'・'+sc.start+'–'+sc.end+'・'+statusText(sc))+'"></button></div>';
+  }).join('')+'</div>';
+}
+function devChips(sc){return sc.devices.map(d=>'<span class="chipdev"><i style="background:'+DEV[d].color+'"></i>'+DEV[d].name+'</span>').join('');}
+function todosOf(id){return TODOS.filter(t=>t.src.scene===id&&t.group!=='sug');}
+function sceneCard(sc,compact){
+  if(sc.status==='proc'){
+    return '<button class="card skel" data-scene="'+sc.id+'"><div class="c-top"><span class="time">'+sc.start+'–'+sc.end+'</span>'+devChips(sc)+'<span class="badge proc">Mac 处理中</span></div>'+
+      '<div style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;color:var(--ink3)"><span class="spin"></span>Mac 处理中・转写与切场景约 6 分钟</div><div class="sk" style="width:62%"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:45%"></div></button>';
+  }
+  if(sc.status==='pending'){
+    return '<div class="card pendcard"><div class="c-top"><span class="time">'+sc.start+'–'+sc.end+'</span>'+devChips(sc)+'<span class="badge pend">待处理</span></div><div class="c-title">'+sc.title+'</div><div class="note">手表离线（电量低），录音还没传到 Mac。</div><div style="margin-top:6px"><button class="linkbtn" data-opendev>查看设备 ›</button></div></div>';
+  }
+  const td=todosOf(sc.id).length,mk=sc.transcript.filter(l=>l.mark).length;
+  if(compact){
+    return '<button class="card compact" data-scene="'+sc.id+'"><div class="c-top"><span class="time">'+sc.start+'–'+sc.end+'</span>'+devChips(sc)+'</div><div class="c-title">'+sc.title+'</div><div class="c-line">'+esc(sc.points.join('；'))+'</div></button>';
+  }
+  return '<button class="card" data-scene="'+sc.id+'"><div class="c-top"><span class="time">'+sc.start+'–'+sc.end+'</span>'+devChips(sc)+'<span class="badge done">已转写</span></div>'+
+    '<div class="c-title">'+sc.title+'</div>'+(sc.people.length>1?'<div class="c-people">'+sc.people.join('・')+'</div>':'')+
+    '<ul class="c-points">'+sc.points.slice(0,2).map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>'+
+    ((mk||td||sc.decisions.length)?'<div class="c-foot">'+(mk?'<span>'+ic('flag',13)+'标记 '+mk+'</span>':'')+(td?'<span>'+ic('todo',13)+'待办 '+td+'</span>':'')+(sc.decisions.length?'<span>'+ic('check',13)+'决定 '+sc.decisions.length+'</span>':'')+'</div>':'')+'</button>';
+}
+function renderTimeline(){
+  const v=$('#v-timeline');
+  let h='<div class="tl-head"><button class="date-btn" id="dateBtn"><span id="dateLabel">12月23日 周三</span>'+ic('chevd',16)+'</button><button class="today-btn" id="todayBtn">今天</button><div class="flex1"></div><button class="devpill" id="devPill" aria-label="设备状态">'+pillHTML()+'</button></div><div class="tl-scroll" id="tlScroll">';
+  DAYS.forEach((day,di)=>{
+    const n=day.ids.length;
+    h+='<section class="day" data-day="'+day.key+'"><div class="row">'+stripHTML(null)+'<div class="rowbody"><div class="day-head"><div class="dh-row"><span class="dh-date">'+day.head+'</span><span class="dh-count">'+n+' 段'+(di===0?'・已转写 4':'')+'</span></div><div class="dh-sum">'+esc(day.summary)+'</div></div></div></div>';
+    if(di===0){
+      h+='<div class="row">'+stripHTML(null)+'<div class="rowbody"><button class="next-banner" data-event="e1">'+ic('clock',16)+'<span>接下来 <b>18:30 年末聚餐</b>・1 小时 50 分后</span><span class="go">准备 ›</span></button></div></div>';
+      if(S.legend)h+='<div class="row">'+stripHTML(null)+'<div class="rowbody"><div class="legend"><span>← 左侧色带：</span>'+DEVORDER.map(d=>'<span><i style="background:'+DEV[d].color+'"></i>'+DEV[d].name+'</span>').join('')+'<span>实心已转写・空心待处理・斜线处理中</span><button class="x" data-hideleg>收起</button></div></div></div>';
+      h+='<div class="row">'+stripHTML(null)+'<div class="rowbody"><div class="now">现在 16:40</div></div></div>';
+    }
+    day.ids.forEach(id=>{const sc=SC[id];h+='<div class="row">'+stripHTML(sc)+'<div class="rowbody">'+sceneCard(sc,di>0)+'</div></div>';});
+    h+='</section>';
+  });
+  h+='<div class="tl-end">更早的录音（示范只到 12/18）</div></div>';
+  v.innerHTML=h;
+  $('#devPill').onclick=openDevPanel;
+  $('#todayBtn').onclick=()=>{$('#tlScroll').scrollTo({top:0,behavior:'smooth'});};
+  $('#dateBtn').onclick=openCalendar;
+  const sc=$('#tlScroll');
+  sc.addEventListener('scroll',()=>{hideTip();let cur=DAYS[0];$$('.day',sc).forEach(sec=>{if(sec.offsetTop-sc.scrollTop<=30){cur=DAYS.find(d=>d.key===sec.dataset.day);}});$('#dateLabel').textContent=cur.label;});
+  sc.onclick=e=>{
+    const b=e.target.closest('.band');if(b){e.stopPropagation();showTip(b,b.dataset.tipt);return;}
+    if(e.target.closest('[data-hideleg]')){S.legend=false;renderTimeline();return;}
+    if(e.target.closest('[data-opendev]')){openDevPanel();return;}
+    const ev=e.target.closest('[data-event]');if(ev){openBrief(ev.dataset.event);return;}
+    const c=e.target.closest('[data-scene]');if(c){openScene(c.dataset.scene);}
+  };
+}
+function scrollToDay(key){
+  const sc=$('#tlScroll'),sec=sc.querySelector('[data-day="'+key+'"]');if(sec)sc.scrollTo({top:sec.offsetTop-4,behavior:'smooth'});
+}
+function openCalendar(){
+  const has={'18':4,'19':5,'22':3,'23':6};
+  let h='<div class="p-title">2026 年 12 月<button class="x" data-x>'+ic('x',20)+'</button></div><div class="cal-grid">'+['日','一','二','三','四','五','六'].map(w=>'<div class="wd">'+w+'</div>').join('');
+  for(let i=0;i<2;i++)h+='<div class="cal-d dim">'+(29+i)+'</div>';
+  for(let d=1;d<=31;d++){
+    const k=String(d),n=has[k];
+    let dots='';if(n){dots='<span class="ds">'+'<i style="background:var(--main)"></i>'.repeat(Math.min(3,Math.ceil(n/2)))+'</span>';}
+    else dots='<span class="ds"></span>';
+    h+='<button class="cal-d'+(n?' has':' dim')+(d===23?' today':'')+'" data-d="'+d+'">'+d+dots+'</button>';
+  }
+  h+='</div><div style="font-size:12px;color:var(--ink3);margin-top:12px">有点的日子有录音（点越多段越多）。示范资料只有 12/18、12/19、12/22、12/23。</div>';
+  openSheet(h,s=>{
+    s.querySelector('[data-x]').onclick=closeSheet;
+    s.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k='12/'+b.dataset.d;if(DAYS.find(x=>x.key===k)){closeSheet();scrollToDay(k);}else toast('12/'+b.dataset.d+' 没有录音');});
+  });
+}
+
+/* ================= page stack ================= */
+function pushPage(){
+  const el=document.createElement('div');el.className='page';$('#pages').appendChild(el);
+  void el.offsetWidth;el.classList.add('in');return el;
+}
+function popPage(){
+  const pages=$$('#pages .page');const el=pages[pages.length-1];if(!el)return;
+  if(el._cleanup)el._cleanup();el.classList.remove('in');setTimeout(()=>el.remove(),300);
+}
+function closeAllPages(){$$('#pages .page').forEach(el=>{if(el._cleanup)el._cleanup();el.remove();});}
+
+/* ================= scene detail ================= */
+function lineOff(sc,l){return (tm(l.t)-tm(sc.start))*60;}
+function totalSec(sc){return (tm(sc.end)-tm(sc.start))*60;}
+function openScene(id,opt){
+  opt=opt||{};const sc=SC[id];
+  const st={id:id,tab:opt.tab||'summary',pos:0,playing:false,speed:1,active:-1,timer:null,menu:false};
+  if(opt.line!=null&&sc.transcript[opt.line]){st.tab='transcript';st.active=opt.line;st.pos=lineOff(sc,sc.transcript[opt.line]);}
+  const el=pushPage();el._st=st;el._cleanup=()=>clearInterval(st.timer);
+  renderScene(el);
+  el.onclick=e=>sceneClick(el,e);
+  let lp=null,lpFired=false;
+  el.addEventListener('pointerdown',e=>{const ln=e.target.closest('.line');if(!ln||e.target.closest('.lmore'))return;lpFired=false;lp=setTimeout(()=>{lpFired=true;openEdit(el,+ln.dataset.i);},550);});
+  ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>el.addEventListener(ev,e=>{if(ev==='pointermove'&&Math.abs(e.movementY)<3)return;clearTimeout(lp);}));
+  el._lpFired=()=>{const f=lpFired;lpFired=false;return f;};
+  if(opt.line!=null)setTimeout(()=>{const ln=el.querySelector('.line.on');if(ln)ln.scrollIntoView({block:'center',behavior:'smooth'});},320);
+}
+function speakerClass(sp){return sp==='我'?' me':'';}
+function renderScene(el){
+  const st=el._st,sc=SC[st.id];
+  const dl=DAYNAME[sc.day]+' '+sc.start+'–'+sc.end+'・'+sc.devices.map(d=>DEV[d].name).join('＋');
+  let h='<div class="nav"><button class="back" data-back>'+ic('back',24)+'</button><div class="nav-title"><b>'+esc(sc.title)+'</b><small>'+dl+'</small></div><button class="more" data-more>'+ic('more',22)+'</button>'+
+   '<div class="menu'+(st.menu?' on':'')+'"><button data-menu="re">改场景</button><button data-menu="ex">汇出</button><button data-menu="sh">分享</button></div></div>';
+  h+='<div class="seg">'+[['summary','摘要'],['transcript','逐字稿'],['todos','待办'],['speakers','说话人']].map(t=>'<button data-stab="'+t[0]+'" class="'+(st.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+  h+='<div class="pbody" id="pb">'+sceneBody(el)+'</div>';
+  const ok=sc.status==='done';
+  h+='<div class="player"><button class="pbtn'+(ok?'':' dis')+'" data-play>'+ic(st.playing?'pause':'play',20)+'</button><span class="ptime" data-cur>'+fmtSec(st.pos)+'</span><div class="prog" data-prog><div class="tr"><div class="fi" style="width:0"></div><div class="kn" style="left:0"></div></div></div><span class="ptime">'+fmtSec(totalSec(sc))+'</span><button class="speed" data-speed>'+st.speed+'x</button></div>';
+  el.innerHTML=h;updatePlayer(el);
+}
+function sceneBody(el){
+  const st=el._st,sc=SC[st.id];
+  if(sc.status==='proc')return '<div class="procbox"><span class="spin"></span><div><b>Mac 处理中</b></div><div>正在转写、辨识说话人和切场景，约 6 分钟。<br>完成后会出现在时间轴上，不用一直开著这页。</div></div>';
+  if(sc.status==='pending')return '<div class="procbox"><div><b>还没传到 Mac</b></div><div>这段录音还在手表上。手表目前离线、电量 18%，<br>充电并连上手机后会自动传送。</div></div>';
+  if(st.tab==='summary'){
+    let h='<div class="sec-t">重点</div><ul class="blist">'+sc.points.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>';
+    if(sc.decisions.length)h+='<div class="sec-t">决定</div>'+sc.decisions.map(d=>'<div class="decision"><span class="k">决定</span><span>'+esc(d)+'</span></div>').join('');
+    const mk=sc.transcript.map((l,i)=>({l:l,i:i})).filter(x=>x.l.mark);
+    if(mk.length)h+='<div class="sec-t">'+ic('flag',14)+'标记</div>'+mk.map(x=>'<button class="markrow" data-goline="'+x.i+'"><span class="t">'+x.l.t+'</span><span class="flex1">'+esc(x.l.sp)+'：'+esc(x.l.text)+'</span>'+ic('play',14)+'</button>').join('');
+    if(sc.id==='s4'){
+      h+='<div class="sec-t">Mac 想跟你确认</div>';
+      if(S.nameOK==null)h+='<div class="confirm"><div class="q"><small>专有名词</small>「晨光科技」还是「辰光科技」？</div><div class="acts"><button class="smallbtn pri" data-cf="name" data-a="晨光">晨光科技</button><button class="smallbtn" data-cf="name" data-a="辰光">辰光科技</button><button class="smallbtn" data-goline="3">听原句</button></div></div>';
+      else h+='<div class="confirm done"><div class="q">已记住：「'+S.nameOK+'科技」</div></div>';
+      if(S.splitOK==null)h+='<div class="confirm"><div class="q"><small>场景切分</small>14:00 和 14:35 这两段是同一场说明会吗？</div><div class="acts"><button class="smallbtn pri" data-cf="split" data-a="1">是，同一场</button><button class="smallbtn" data-cf="split" data-a="0">不是，分开</button></div></div>';
+      else h+='<div class="confirm done"><div class="q">'+(S.splitOK==='1'?'已确认：同一场说明会':'已送到 Mac：从 14:35 切成两段')+'</div></div>';
+    }
+    h+='<div class="sec-t">专案</div><span class="chipdev" style="font-size:12.5px;padding:3px 9px">'+esc(sc.project)+'</span>';
+    return h;
+  }
+  if(st.tab==='transcript'){
+    let h='<div class="hint">点一句就从那里播放；长按或点「⋯」可以改错字、改说话人。'+(sc.transcript.length<6?'（示范：节录）':'（示范：节录 '+sc.transcript.length+' 句）')+'</div>';
+    h+=sc.transcript.map((l,i)=>'<div class="line'+(st.active===i?' on':'')+'" data-i="'+i+'"><div class="lm"><div class="lt">'+l.t+(l.mark?' <span class="flag">'+ic('flag',11).replace('class="ic"','class="ic" style="display:inline-block;vertical-align:-1px"')+'</span>':'')+'</div><div class="ls'+speakerClass(l.sp)+'">'+esc(l.sp)+'</div></div><div class="tx">'+esc(l.text)+'</div><button class="lmore" data-edit="'+i+'">⋯</button></div>').join('');
+    return h;
+  }
+  if(st.tab==='todos'){
+    const list=TODOS.filter(t=>t.src.scene===sc.id);
+    if(!list.length)return '<div class="empty">这段对话没有抽出待办。</div>';
+    return list.map(t=>todoItemHTML(t,true)).join('');
+  }
+  if(st.tab==='speakers'){
+    const cnt={};sc.transcript.forEach(l=>{cnt[l.sp]=(cnt[l.sp]||0)+l.text.length;});
+    const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+    let h='';
+    if(sc.id==='s2'){
+      if(!S.speakerOK)h+='<div class="confirm"><div class="q"><small>说话人</small>10:24 这段声音是王先生吗？</div><div class="acts"><button class="smallbtn pri" data-cf="spk" data-a="1">是王先生</button><button class="smallbtn" data-cf="spk" data-a="0">不是</button><button class="smallbtn" data-goline="6">听一下</button></div></div>';
+      else h+='<div class="confirm done"><div class="q">已记住王先生的声音，之后会自动辨识。</div></div>';
+    }
+    h+=Object.keys(cnt).map(sp=>{const p=PEOPLE[sp]||{role:'',color:'#999'};const pc=Math.round(cnt[sp]/tot*100);
+      return '<div class="spk"><span class="av" style="background:'+p.color+'">'+esc(sp.slice(0,1))+'</span><div><div class="nm">'+esc(sp)+'</div><div class="rl">'+esc(p.role)+'</div></div><div class="pc">'+pc+'%<div class="bar"><i style="width:'+pc+'%;background:'+p.color+'"></i></div></div></div>';}).join('');
+    h+='<div class="hint" style="margin-top:12px">说话人辨识由 Mac 完成；在逐字稿改说话人，选「全部取代并记住」会同步回 Mac。</div>';
+    return h;
+  }
+  return '';
+}
+function updatePlayer(el){
+  const st=el._st,sc=SC[st.id],tot=totalSec(sc)||1,pct=Math.min(100,st.pos/tot*100);
+  const fi=el.querySelector('.fi'),kn=el.querySelector('.kn'),cur=el.querySelector('[data-cur]');
+  if(fi){fi.style.width=pct+'%';kn.style.left=pct+'%';cur.textContent=fmtSec(st.pos);}
+  const pb=el.querySelector('[data-play]');if(pb)pb.innerHTML=ic(st.playing?'pause':'play',20);
+  el.querySelectorAll('.line').forEach(ln=>ln.classList.toggle('on',+ln.dataset.i===st.active));
+}
+function activeFor(sc,pos){let a=-1;sc.transcript.forEach((l,i)=>{if(lineOff(sc,l)<=pos)a=i;});return a;}
+function seekLine(el,i){
+  const st=el._st,sc=SC[st.id];st.active=i;st.pos=lineOff(sc,sc.transcript[i]);
+  if(!st.playing)togglePlay(el);else updatePlayer(el);
+}
+function togglePlay(el){
+  const st=el._st,sc=SC[st.id];if(sc.status!=='done'){toast('这段还没转写完成，暂时不能播放');return;}
+  st.playing=!st.playing;clearInterval(st.timer);
+  if(st.playing){
+    if(st.pos>=totalSec(sc))st.pos=0;
+    st.timer=setInterval(()=>{st.pos+=6*st.speed;const a=activeFor(sc,st.pos);
+      if(a!==st.active){st.active=a;const ln=el.querySelector('.line[data-i="'+a+'"]');if(ln)ln.scrollIntoView({block:'nearest',behavior:'smooth'});}
+      if(st.pos>=totalSec(sc)){st.pos=totalSec(sc);st.playing=false;clearInterval(st.timer);}
+      updatePlayer(el);},200);
+  }
+  updatePlayer(el);
+}
+function sceneClick(el,e){
+  const st=el._st,sc=SC[st.id],t=e.target;
+  if(t.closest('[data-back]')){popPage();return;}
+  if(t.closest('[data-more]')){st.menu=!st.menu;el.querySelector('.menu').classList.toggle('on',st.menu);return;}
+  const mn=t.closest('[data-menu]');
+  if(mn){st.menu=false;el.querySelector('.menu').classList.remove('on');
+    if(mn.dataset.menu==='re')openRescene(el);
+    if(mn.dataset.menu==='ex')toast('已汇出逐字稿与摘要（示范）');
+    if(mn.dataset.menu==='sh')toast('已产生分享连接：只分享摘要（示范）');return;}
+  if(st.menu){st.menu=false;el.querySelector('.menu').classList.remove('on');}
+  const tb=t.closest('[data-stab]');if(tb){st.tab=tb.dataset.stab;renderScene(el);return;}
+  if(t.closest('[data-play]')){togglePlay(el);return;}
+  if(t.closest('[data-speed]')){st.speed=st.speed===1?1.5:st.speed===1.5?2:1;t.closest('[data-speed]').textContent=st.speed+'x';return;}
+  const pr=t.closest('[data-prog]');
+  if(pr){if(sc.status!=='done')return;const r=pr.getBoundingClientRect();st.pos=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*totalSec(sc);st.active=activeFor(sc,st.pos);updatePlayer(el);return;}
+  const ed=t.closest('[data-edit]');if(ed){openEdit(el,+ed.dataset.edit);return;}
+  const gl=t.closest('[data-goline]');
+  if(gl){st.tab='transcript';renderScene(el);seekLine(el,+gl.dataset.goline);setTimeout(()=>{const ln=el.querySelector('.line.on');if(ln)ln.scrollIntoView({block:'center'});},30);return;}
+  const ln=t.closest('.line');
+  if(ln){if(el._lpFired())return;seekLine(el,+ln.dataset.i);return;}
+  const ck=t.closest('[data-chk]');if(ck){toggleTodo(ck.dataset.chk);renderScene(el);return;}
+  const sa=t.closest('[data-sugadd]');if(sa){acceptSug(sa.dataset.sugadd);renderScene(el);return;}
+  const si=t.closest('[data-sugign]');if(si){ignoreSug(si.dataset.sugign);renderScene(el);return;}
+  const sr=t.closest('[data-src]');if(sr){const p=sr.dataset.src.split(':');if(p[0]===st.id){st.tab='transcript';renderScene(el);seekLine(el,+p[1]);}else openScene(p[0],{line:+p[1]});return;}
+  const cf=t.closest('[data-cf]');
+  if(cf){const k=cf.dataset.cf,a=cf.dataset.a;
+    if(k==='name'){S.nameOK=a;if(a==='晨光'){const n=replaceAll('辰光','晨光');toast('已全部改成「晨光科技」并记住（'+n+' 处），已同步回 Mac');}else toast('已记住「辰光科技」');}
+    if(k==='split'){S.splitOK=a;toast(a==='1'?'已确认同一场':'已送到 Mac 重新切分');}
+    if(k==='spk'){S.speakerOK=true;toast(a==='1'?'已记住王先生的声音':'已标记为未知说话人，可在逐字稿手动改');}
+    renderScene(el);return;}
+}
+function replaceAll(find,rep){let n=0;SCENES.forEach(s=>s.transcript.forEach(l=>{if(l.text.indexOf(find)>=0){n+=l.text.split(find).length-1;l.text=l.text.split(find).join(rep);}}));return n;}
+function openRescene(el){
+  openSheet('<div class="p-title">改场景</div>'+['改标题','和上一段合并','从目前播放位置切开','改成另一个专案'].map((o,i)=>'<button class="opt" data-o="'+i+'">'+o+ic('chevr',16)+'</button>').join('')+'<div class="hint" style="margin-top:12px">场景切分由 Mac 处理；你在这里的修改会同步回 Mac 重新整理。</div>',
+    s=>s.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{closeSheet();toast('已送到 Mac：「'+b.textContent+'」（示范）');}));
+}
+function openEdit(el,i){
+  const st=el._st,sc=SC[st.id],l=sc.transcript[i];
+  const speakers=Object.keys(PEOPLE);let sel=l.sp;
+  const guessFind=l.text.indexOf('辰光')>=0?'辰光':'',guessRep=guessFind?'晨光':'';
+  openModal('<h3>修改这一句</h3><div class="orig">'+l.t+'　'+esc(l.sp)+'：'+esc(l.text)+'</div>'+
+    '<label>说话人</label><div class="spchips">'+speakers.map(p=>'<button data-sp="'+p+'" class="'+(p===sel?'on':'')+'">'+p+'</button>').join('')+'</div>'+
+    '<label>改错字：把</label><input type="text" id="edF" placeholder="原本的字，例如：辰光" value="'+guessFind+'">'+
+    '<label>改成</label><input type="text" id="edR" placeholder="正确的字，例如：晨光" value="'+guessRep+'">'+
+    '<div class="macts"><button class="p" data-ap="one">只改这里</button><button class="s" data-ap="all">全部取代并记住</button><button class="c" data-ap="no">取消</button></div>',
+    m=>{
+      m.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{sel=b.dataset.sp;m.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));});
+      m.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
+        const mode=b.dataset.ap;if(mode==='no'){closeModal();return;}
+        const f=m.querySelector('#edF').value.trim(),r=m.querySelector('#edR').value;
+        const spChanged=sel!==l.sp;let msg=[];
+        if(mode==='one'){
+          if(f&&l.text.indexOf(f)>=0){l.text=l.text.split(f).join(r);msg.push('已改这一句的「'+f+'」');}
+          else if(f)msg.push('这句里没有「'+f+'」');
+          if(spChanged){l.sp=sel;msg.push('说话人改为'+sel);}
+        }else{
+          if(f){const n=replaceAll(f,r);msg.push('「'+f+'」→「'+r+'」共 '+n+' 处，已记住');if(f==='辰光')S.nameOK='晨光';}
+          if(spChanged){const old=l.sp;let n=0;sc.transcript.forEach(x=>{if(x.sp===old){x.sp=sel;n++;}});msg.push('本场「'+old+'」全部改为'+sel+'（'+n+' 句）');}
+        }
+        closeModal();
+        if(!msg.length){toast('没有变更');return;}
+        toast(msg.join('；')+'・已同步回 Mac');renderScene(el);
+      });
+    });
+}
+
+/* ================= todos ================= */
+function srcLabel(t){
+  const sc=SC[t.src.scene],l=sc.transcript[t.src.line];
+  return '<button class="src" data-src="'+t.src.scene+':'+t.src.line+'">来源：<b>'+DAYNAME[sc.day]+' '+sc.start+' '+esc(sc.title)+'</b>'+(l?'「'+esc(l.text)+'」':'')+'</button>';
+}
+function whoTag(t){
+  if(t.kind==='mine')return '<span class="who mine">我答应 '+esc(t.who)+'</span>';
+  if(t.kind==='theirs')return '<span class="who theirs">'+esc(t.who)+' 答应我</span>';
+  return '<span class="who self">自己</span>';
+}
+function todoItemHTML(t){
+  if(t.group==='sug'){
+    return '<div class="sugcard"><div style="display:flex;gap:6px;align-items:center"><span class="ttitle flex1">'+esc(t.title)+'</span><span class="conf '+(t.conf==='lo'?'lo':'hi')+'">'+(t.conf==='lo'?'信心低':'信心高')+'</span></div><div class="tmeta">'+whoTag(t)+'</div>'+srcLabel(t)+'<div class="acts"><button class="smallbtn pri" data-sugadd="'+t.id+'">加入待办</button><button class="smallbtn" data-sugign="'+t.id+'">忽略</button></div></div>';
+  }
+  return '<div class="todo'+(t.done?' done':'')+'"><button class="chk'+(t.done?' on':'')+'" data-chk="'+t.id+'">'+(t.done?ic('check',14):'')+'</button><div class="tmain"><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta">'+whoTag(t)+(t.due?'<span class="due'+(t.hot&&!t.done?' hot':'')+'">'+esc(t.due)+'</span>':'')+'</div>'+srcLabel(t)+'</div></div>';
+}
+function toggleTodo(id){const t=TODOS.find(x=>x.id===id);if(!t)return;t.done=!t.done;if(t.done)toast('已完成：'+t.title,'复原',()=>{t.done=false;rerenderAll();});rerenderAll(true);}
+function acceptSug(id){const t=TODOS.find(x=>x.id===id);t.group=t.conf==='lo'?'today':'today';t.due=t.id==='t6'?'今天 18:30 前':'今天';t.hot=t.id==='t6';toast('已加入「今天」，Mac 会记住这类建议');rerenderAll(true);}
+function ignoreSug(id){const i=TODOS.findIndex(x=>x.id===id);const t=TODOS[i];TODOS.splice(i,1);toast('已忽略，之后会少建议这类事','复原',()=>{TODOS.splice(i,0,t);rerenderAll();});rerenderAll(true);}
+function rerenderAll(skipPages){
+  renderTabbar();
+  if(S.tab==='todo')renderTodo();
+  if(S.tab==='prep')renderPrep();
+  if(S.tab==='timeline')renderTimelineKeepScroll();
+  if(!skipPages)$$('#pages .page').forEach(p=>{if(p._st)renderScene(p);if(p._ev)renderBrief(p);});
+}
+function renderTimelineKeepScroll(){const sc=$('#tlScroll'),y=sc?sc.scrollTop:0;renderTimeline();$('#tlScroll').scrollTop=y;}
+function renderTodo(){
+  const v=$('#v-todo'),f=S.todoFilter;
+  const pass=t=>f==='all'||(f==='mine'&&t.kind==='mine')||(f==='theirs'&&t.kind==='theirs');
+  const groups=[['sug','建议（未确认）'],['today','今天'],['week','本周'],['later','以后']];
+  let h='<div class="vhead"><div><h1>待办</h1><div class="sub">Mac 从对话里抽出来的承诺与要做的事</div></div><button class="fab" id="addTodo">'+ic('plus',20)+'</button></div>';
+  h+='<div class="filt">'+[['all','全部'],['mine','我答应别人'],['theirs','别人答应我']].map(x=>'<button class="fchip'+(f===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+' '+TODOS.filter(t=>!t.done&&(x[0]==='all'||t.kind===x[0])).length+'</button>').join('')+'</div>';
+  h+='<div class="scroll" id="todoScroll">';
+  let any=false;
+  groups.forEach(g=>{
+    const list=TODOS.filter(t=>t.group===g[0]&&!t.done&&pass(t));
+    if(!list.length)return;any=true;
+    h+='<div class="grp"><div class="grp-t'+(g[0]==='sug'?' sug':'')+'">'+g[1]+'<span class="n">'+list.length+'</span></div>'+(g[0]==='sug'?'<div style="font-size:12px;color:var(--ink3);margin:-2px 0 8px">Mac 觉得你可能要做，确认后才会变成待办。</div>':'')+list.map(t=>todoItemHTML(t)).join('')+'</div>';
+  });
+  if(!any)h+='<div class="empty">这个筛选下没有未完成的待办。</div>';
+  const done=TODOS.filter(t=>t.done&&pass(t));
+  if(done.length){h+='<div class="grp"><button class="grp-t" id="toggleDone" style="color:var(--ink3)">已完成<span class="n">'+done.length+'</span>'+ic(S.showDone?'chevd':'chevr',14)+'</button>'+(S.showDone?done.map(t=>todoItemHTML(t)).join(''):'')+'</div>';}
+  h+='<div style="height:30px"></div></div>';
+  v.innerHTML=h;
+  v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.todoFilter=b.dataset.f;renderTodo();});
+  $('#addTodo').onclick=openAddTodo;
+  const td=$('#toggleDone');if(td)td.onclick=()=>{S.showDone=!S.showDone;renderTodo();};
+  $('#todoScroll').onclick=todoListClick;
+}
+function todoListClick(e){
+  const t=e.target;
+  const ck=t.closest('[data-chk]');if(ck){toggleTodo(ck.dataset.chk);return;}
+  const sa=t.closest('[data-sugadd]');if(sa){acceptSug(sa.dataset.sugadd);return;}
+  const si=t.closest('[data-sugign]');if(si){ignoreSug(si.dataset.sugign);return;}
+  const sr=t.closest('[data-src]');if(sr){const p=sr.dataset.src.split(':');openScene(p[0],{line:+p[1]});}
+}
+function openAddTodo(){
+  let grp='today',kind='self';
+  openModal('<h3>新增待办</h3><input type="text" id="ntT" placeholder="要做什么？">'+
+    '<label>什么时候</label><div class="spchips" id="ntG">'+[['today','今天'],['week','本周'],['later','以后']].map(x=>'<button data-g="'+x[0]+'" class="'+(x[0]===grp?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
+    '<label>类型</label><div class="spchips" id="ntK">'+[['self','自己'],['mine','我答应别人'],['theirs','别人答应我']].map(x=>'<button data-k="'+x[0]+'" class="'+(x[0]===kind?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
+    '<div class="macts"><button class="p" data-ok>新增</button><button class="c" data-no>取消</button></div>',
+    m=>{
+      m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grp=b.dataset.g;m.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));});
+      m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;m.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));});
+      m.querySelector('[data-no]').onclick=closeModal;
+      m.querySelector('[data-ok]').onclick=()=>{const v=m.querySelector('#ntT').value.trim();if(!v){toast('先写要做什么');return;}
+        TODOS.unshift({id:'n'+Date.now(),title:v,kind:kind,who:kind==='self'?'':'（未指定）',group:grp,due:{today:'今天',week:'本周',later:'以后'}[grp],src:{scene:'s1',line:0},manual:true,done:false});
+        closeModal();toast('已新增，会同步到 Mac');rerenderAll(true);};
+      setTimeout(()=>{const i=m.querySelector('#ntT');if(i)i.focus();},50);
+    });
+}
+
+/* ================= find ================= */
+const QWORDS=/(什么|哪些|哪里|哪个|谁|吗|怎么|如何|多少|为什么|几|是否)/;
+function isQuestion(q){return /[？?]\s*$/.test(q)||QWORDS.test(q);}
+const SCOPES={
+  time:{label:'时间范围',opts:['全部','今天','本周','上周']},
+  person:{label:'人物',opts:['全部','王先生','林小姐','陈经理','阿哲','妈妈','我']},
+  project:{label:'专案',opts:['全部','晨光科技报价','OneOnly Mic App 改版','年末聚餐','其他']},
+  device:{label:'设备',opts:['全部','录音卡 R7','录音豆','手表','手机']}
+};
+function scenePass(sc,l){
+  const s=S.find.scope;
+  if(s.time==='今天'&&sc.day!=='12/23')return false;
+  if(s.time==='本周'&&['12/22','12/23'].indexOf(sc.day)<0)return false;
+  if(s.time==='上周'&&['12/18','12/19'].indexOf(sc.day)<0)return false;
+  if(s.person!=='全部'&&l.sp!==s.person&&sc.people.indexOf(s.person)<0)return false;
+  if(s.project!=='全部'&&sc.project!==s.project)return false;
+  if(s.device!=='全部'){const d=DEVORDER.find(k=>DEV[k].name===s.device);if(sc.devices.indexOf(d)<0)return false;}
+  return true;
+}
+function keywordSearch(q){
+  const terms=q.split(/\s+/).filter(Boolean);const res=[];
+  SCENES.forEach(sc=>sc.transcript.forEach((l,i)=>{
+    const hay=l.text+' '+l.sp+' '+sc.title;
+    if(terms.every(t=>hay.indexOf(t)>=0)&&terms.some(t=>l.text.indexOf(t)>=0||l.sp===t)&&scenePass(sc,l))res.push({sc:sc,l:l,i:i});
+  }));
+  return {terms:terms,res:res};
+}
+function hl(text,terms){let h=esc(text);terms.forEach(t=>{const e=esc(t);if(e)h=h.split(e).join('<mark>'+e+'</mark>');});return h;}
+function cite(sid,i){return {scene:sid,line:i};}
+function answerFor(q){
+  if(/答应/.test(q))return {text:'你答应王先生：周五前寄新报价，并准备延长保固条款。\n另外，陈经理答应你会确认折扣上限（还没回复）。',cites:[cite('s2',7),cite('s2',5),cite('s4',4)]};
+  if(/王先生/.test(q)&&/报价/.test(q))return {text:'12 月和王先生谈过 2 次报价：\n① 12/18 第一次会议：王先生提到预算有上限，要求下周提供报价。\n② 12/23 报价会议：王先生希望单价降 5%，你提出 3% 加延长保固，周五前寄新报价。',cites:[cite('r1',1),cite('s2',2),cite('s2',5)]};
+  if(/陈经理/.test(q))return {text:'陈经理最近交代你的事：\n① 1 月第一周提交 App 改版时程（12/22 一对一）\n② 晨光科技的报价毛利要守住，折扣别给太多（12/22）\n③ 他会确认折扣上限后告诉你（12/23 技术说明，还没回复）',cites:[cite('p1',0),cite('p1',2),cite('s4',4)]};
+  if(/阿哲/.test(q)&&/(吃|餐厅|聚餐)/.test(q))return {text:'阿哲 12/19 午餐时提议年末聚餐约 23 号晚上，说想吃火锅，林小姐应该也可以。你当时说会再找餐厅。',cites:[cite('q3',1),cite('q3',0),cite('q3',2)]};
+  const keys=['王先生','林小姐','陈经理','阿哲','妈妈','报价','保固','折扣','时间轴','首页','聚餐','预算','云','生日','火锅','毛利','时程','截图','餐厅','吃'];
+  const hit=keys.filter(k=>q.indexOf(k)>=0);
+  const found=[];
+  const ppl=hit.filter(k=>PEOPLE[k]),topics=hit.filter(k=>!PEOPLE[k]);
+  if(hit.length)SCENES.forEach(sc=>{
+    if(ppl.length&&!ppl.some(p=>sc.people.indexOf(p)>=0))return;
+    sc.transcript.forEach((l,i)=>{
+      const okT=topics.length?topics.some(k=>l.text.indexOf(k)>=0):ppl.some(p=>l.sp===p||l.text.indexOf(p)>=0);
+      if(okT)found.push(cite(sc.id,i));
+    });
+  });
+  if(!found.length)return {text:'我在目前的录音里没有找到相关内容。可以换个说法，或缩小时间范围再问一次。',cites:[]};
+  const sids={};found.forEach(c=>sids[c.scene]=1);
+  return {text:'我在 '+Object.keys(sids).length+' 段对话里找到相关内容，最相关的原话如下：',cites:found.slice(0,3)};
+}
+function citeHTML(c){const sc=SC[c.scene],l=sc.transcript[c.line];
+  return '<button class="cite" data-cite="'+c.scene+':'+c.line+'"><div class="cm">'+DAYNAME[sc.day]+' '+l.t+'・'+esc(l.sp)+'・'+esc(sc.title)+'</div><div class="cq">「'+esc(l.text)+'」</div></button>';}
+function renderFind(){
+  const v=$('#v-find'),F=S.find;
+  v.innerHTML='<div class="vhead"><div><h1>找</h1></div><span class="macst" id="macSt"></span></div>'+
+    '<div class="sbox">'+ic('search',18)+'<input id="fq" type="text" placeholder="搜寻原话，或直接问一个问题" autocomplete="off"><button class="clr" id="fclr" style="display:none">'+ic('x',16)+'</button><button class="go" id="fgo">'+ic('send',16)+'</button></div>'+
+    '<div class="shint">关键字＝马上找出原话；问句（？、什么、谁…）＝交给家中 Mac 回答</div>'+
+    '<div class="scopes" id="scopes"></div>'+
+    '<div class="offrow"><button class="switch'+(F.offline?' on':'')+'" id="offSw" aria-label="模拟 Mac 离线"></button><span>模拟 Mac 离线（示范用）</span></div>'+
+    '<div class="scroll"><div class="fbody" id="fbody"></div></div>';
+  const inp=$('#fq');inp.value=F.q;
+  inp.oninput=()=>{F.q=inp.value;$('#fclr').style.display=F.q?'block':'none';renderFindBody();};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitFind();}};
+  $('#fgo').onclick=submitFind;
+  $('#fclr').onclick=()=>{F.q='';inp.value='';$('#fclr').style.display='none';renderFindBody();inp.focus();};
+  $('#fclr').style.display=F.q?'block':'none';
+  $('#offSw').onclick=()=>{F.offline=!F.offline;$('#offSw').classList.toggle('on',F.offline);renderMacSt();
+    if(!F.offline){const w=F.qa.filter(x=>x.status==='waiting');w.forEach((x,k)=>{x.status='thinking';setTimeout(()=>{x.status='done';x.ans=answerFor(x.q);if(S.tab==='find')renderFindBody();},1200+k*700);});if(w.length)toast('Mac 已连接，正在回答 '+w.length+' 个等待中的问题');}
+    else toast('已模拟 Mac 离线：关键字仍可搜寻（手机上有同步的逐字稿），问题会排队');
+    renderFindBody();};
+  $('#fbody').onclick=findBodyClick;
+  renderMacSt();renderScopes();renderFindBody();
+}
+function renderMacSt(){const m=$('#macSt');if(!m)return;m.innerHTML=S.find.offline?'<span class="dot off"></span>Mac 离线':'<span class="dot ok"></span>家中 Mac mini';}
+function renderScopes(){
+  const s=S.find.scope;
+  $('#scopes').innerHTML=Object.keys(SCOPES).map(k=>'<button class="scope'+(s[k]!=='全部'?' on':'')+'" data-sc="'+k+'">'+(s[k]==='全部'?SCOPES[k].label:esc(s[k]))+ic('chevd',13)+'</button>').join('');
+  $('#scopes').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.sc;
+    openSheet('<div class="p-title">'+SCOPES[k].label+'</div>'+SCOPES[k].opts.map(o=>'<button class="opt'+(s[k]===o?' on':'')+'" data-o="'+esc(o)+'">'+esc(o)+(s[k]===o?ic('check',18):'')+'</button>').join(''),
+      sh=>sh.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{s[k]=x.dataset.o;closeSheet();renderScopes();renderFindBody();}));
+  });
+}
+function qaHTML(x){
+  let a;
+  if(x.status==='waiting')a='<div class="abox"><span class="wait">'+ic('clock',13)+'等待 Mac</span><div class="ans" style="margin-top:8px;color:var(--ink2);font-size:13.5px">家中 Mac 目前离线。问题已排队，Mac 上线后会自动回答，你可以先离开这页。</div></div>';
+  else if(x.status==='thinking')a='<div class="abox"><div class="by">'+ic('mac',13)+'家中 Mac 正在查你的对话纪录</div><span class="dots3"><i></i><i></i><i></i></span></div>';
+  else a='<div class="abox"><div class="by">'+ic('mac',13)+'由家中 Mac 回答'+(x.ans.cites.length?'・引用 '+x.ans.cites.length+' 段原话':'')+'</div><div class="ans">'+esc(x.ans.text)+'</div>'+x.ans.cites.map(citeHTML).join('')+'</div>';
+  return '<div class="qa"><div class="qbub">'+esc(x.q)+'</div>'+a+'</div>';
+}
+function renderFindBody(){
+  const F=S.find,q=F.q.trim(),b=$('#fbody');if(!b)return;
+  let h='';
+  if(!q){
+    if(F.qa.length)h+='<div class="sec-t" style="margin-top:8px">刚才的问题</div>'+F.qa.map(qaHTML).join('');
+    h+='<div class="sec-t" style="margin-top:16px">最近搜寻</div>'+F.recent.map(r=>'<button class="rec" data-rec="'+esc(r)+'">'+ic('hist',16)+'<span class="flex1">'+esc(r)+'</span>'+(isQuestion(r)?'<span class="chipdev">问 Mac</span>':'')+'</button>').join('');
+    h+='<div class="sec-t" style="margin-top:16px">可以这样问</div>'+['上周我答应了谁什么？','12 月和王先生谈过哪些报价？','陈经理最近交代了什么？'].map(r=>'<button class="rec" data-rec="'+esc(r)+'">'+ic('spark',16)+'<span class="flex1">'+esc(r)+'</span></button>').join('');
+  }else if(isQuestion(q)){
+    h+='<button class="askcard" data-ask>'+ic('mac',18)+'<span class="flex1">把问题交给家中 Mac：<b>「'+esc(q)+'」</b></span>'+ic('send',16)+'</button>';
+    if(F.offline)h+='<div style="margin-top:8px"><span class="wait">'+ic('clock',13)+'Mac 离线：送出后会等待 Mac</span></div>';
+    const scopeOn=Object.values(F.scope).some(x=>x!=='全部');
+    h+='<div style="font-size:12px;color:var(--ink3);margin-top:8px">'+(scopeOn?'范围条件也会一起交给 Mac。':'按 Enter 或右边箭头送出。')+'</div>';
+    if(F.qa.length)h+=F.qa.map(qaHTML).join('');
+  }else{
+    const r=keywordSearch(q);
+    const groups=[];r.res.forEach(x=>{let g=groups.find(y=>y.sc===x.sc);if(!g){g={sc:x.sc,items:[]};groups.push(g);}g.items.push(x);});
+    h+='<div class="rescount">找到 '+r.res.length+' 句・'+groups.length+' 段对话'+(S.find.offline?'（Mac 离线也能搜：逐字稿已同步到手机）':'')+'</div>';
+    if(!r.res.length)h+='<div class="empty">没有符合的原话。<br>试试别的关键字、放宽范围，或改成问句交给 Mac。</div>';
+    groups.forEach(g=>{
+      h+='<div class="rgroup"><div class="rg-h"><b>'+esc(g.sc.title)+'</b><span>'+DAYNAME[g.sc.day]+' '+g.sc.start+'</span></div>'+g.items.map(x=>'<button class="rline" data-cite="'+x.sc.id+':'+x.i+'"><span class="t">'+x.l.t+'<b>'+esc(x.l.sp)+'</b></span><span class="flex1">'+hl(x.l.text,r.terms)+'</span></button>').join('')+'</div>';
+    });
+  }
+  b.innerHTML=h;
+}
+function findBodyClick(e){
+  const t=e.target;
+  const r=t.closest('[data-rec]');if(r){const F=S.find;F.q=r.dataset.rec;$('#fq').value=F.q;$('#fclr').style.display='block';if(isQuestion(F.q))submitFind();else renderFindBody();return;}
+  if(t.closest('[data-ask]')){submitFind();return;}
+  const c=t.closest('[data-cite]');if(c){const p=c.dataset.cite.split(':');openScene(p[0],{line:+p[1]});}
+}
+function submitFind(){
+  const F=S.find,q=F.q.trim();if(!q)return;
+  F.recent=[q].concat(F.recent.filter(x=>x!==q)).slice(0,5);
+  if(!isQuestion(q)){$('#fq').blur();renderFindBody();return;}
+  const item={q:q,status:F.offline?'waiting':'thinking'};F.qa.unshift(item);
+  F.q='';$('#fq').value='';$('#fclr').style.display='none';$('#fq').blur();
+  renderFindBody();
+  if(!F.offline)setTimeout(()=>{item.status='done';item.ans=answerFor(q);if(S.tab==='find')renderFindBody();},1300);
+}
+function askFromBrief(q){closeAllPages();setTab('find');S.find.q=q;$('#fq').value=q;submitFind();}
+
+/* ================= prep ================= */
+function avHTML(p,sm){const c=(PEOPLE[p]||{color:'#999'}).color;return '<span class="av'+(sm?' sm':'')+'" style="background:'+c+'">'+esc(p.slice(0,1))+'</span>';}
+function openPromises(ev){return ev.promises.map(id=>TODOS.find(t=>t.id===id)).filter(t=>t&&!t.done);}
+function renderPrep(){
+  const v=$('#v-prep');
+  let h='<div class="vhead"><div><h1>准备</h1><div class="sub">接下来要见的人、要谈的事，从过去的对话整理</div></div></div>';
+  if(!S.calConnected){
+    h+='<div class="scroll"><div class="emptycal">'+ic('cal',36).replace('class="ic"','class="ic" style="margin:0 auto;color:var(--main)"')+'<h3>连接日历后显示</h3><p>OneOnly 会用行程的时间和参与者，<br>从过去的录音整理「上次谈到什么、谁答应了什么、提过哪些数字」。<br>日历只由家中 Mac 读取。</p><button class="bigbtn" id="calOn">'+ic('cal',18)+'连接日历</button><div style="font-size:11.5px;color:var(--ink3);margin-top:10px">示范：按下只会切换示范行程，不会连到任何帐号</div></div></div>';
+    v.innerHTML=h;$('#calOn').onclick=()=>{S.calConnected=true;toast('已连接日历（示范）');renderPrep();};return;
+  }
+  h+='<div class="calrow"><span class="dot ok"></span><span class="flex1">日历已连接（示范）・3 个近期行程</span><button class="linkbtn" id="calOff">中断连接</button></div><div class="scroll">';
+  let last='';
+  EVENTS.forEach(ev=>{
+    if(ev.dayLabel!==last){h+='<div class="evday">'+ev.dayLabel+'・'+ev.date+'</div>';last=ev.dayLabel;}
+    const op=openPromises(ev),nl=ev.last.length;
+    h+='<button class="evcard" data-ev="'+ev.id+'"><div class="evtime"><b>'+ev.time+'</b><small>'+ev.dayLabel+'</small></div><div class="evmain"><div style="display:flex;align-items:center;gap:6px"><span class="evtitle flex1">'+esc(ev.title)+'</span><span class="cd">'+ev.cd+'</span></div>'+
+      '<div class="evppl">'+ev.people.map(p=>avHTML(p,true)).join('')+'<span>'+ev.people.join('、')+'・'+esc(ev.place)+'</span></div>'+
+      '<div class="evstat"><span>'+nl+' 段相关对话</span>'+(op.length?'<span class="warn">'+op.length+' 件未完成承诺</span>':'<span>承诺都完成了</span>')+'<span>'+ev.nums.length+' 个关键数字</span></div></div></button>';
+  });
+  h+='<div class="hint" style="margin:12px 16px">只有行程，没有录音的人（例如第一次见面）会显示「没有过去的对话」。</div><div style="height:20px"></div></div>';
+  v.innerHTML=h;
+  $('#calOff').onclick=()=>{S.calConnected=false;renderPrep();};
+  v.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openBrief(b.dataset.ev));
+}
+function openBrief(id){
+  const el=pushPage();el._ev=id;renderBrief(el);
+  el.onclick=e=>{
+    const t=e.target;
+    if(t.closest('[data-back]')){popPage();return;}
+    const c=t.closest('[data-cite]');if(c){const p=c.dataset.cite.split(':');openScene(p[0],{line:+p[1]});return;}
+    const ck=t.closest('[data-chk]');if(ck){toggleTodo(ck.dataset.chk);renderBrief(el);return;}
+    const sa=t.closest('[data-sugadd]');if(sa){acceptSug(sa.dataset.sugadd);renderBrief(el);return;}
+    if(t.closest('[data-ask]')){const ev=EVENTS.find(x=>x.id===el._ev);askFromBrief(ev.ask);return;}
+    if(t.closest('[data-rec]')){S.recordE2=!S.recordE2;toast(S.recordE2?'已设置：行程开始时提醒你录音，录到的会自动归到这个行程':'已取消录音提醒');renderBrief(el);return;}
+  };
+}
+function renderBrief(el){
+  const ev=EVENTS.find(x=>x.id===el._ev);
+  let h='<div class="nav"><button class="back" data-back>'+ic('back',24)+'</button><div class="nav-title"><b>'+esc(ev.title)+'</b><small>'+ev.dayLabel+' '+ev.time+'・'+esc(ev.dur)+'・'+esc(ev.place)+'</small></div></div><div class="pbody">';
+  h+='<div class="hint">'+ic('mac',13).replace('class="ic"','class="ic" style="display:inline-block;vertical-align:-2px"')+' 家中 Mac 依行程参与者，从你的录音整理出这份准备（今天 16:30 更新）</div>';
+  h+='<div class="sec-t">谁会在场</div><div class="ppl">'+ev.people.map(p=>'<div class="prow">'+avHTML(p)+'<div><div class="nm">'+esc(p)+'</div><div class="rl">'+esc(PEOPLE[p].role)+'</div></div></div>').join('')+'</div>';
+  h+='<div class="sec-t">上次谈到</div>'+ev.last.map(x=>{const sc=SC[x.scene],l=sc.transcript[x.line];return '<button class="lastc" data-cite="'+x.scene+':'+x.line+'"><div class="lm"><b>'+esc(x.note)+'</b><span>'+esc(sc.title)+'</span></div><div class="lq">'+esc(l.sp)+'：「'+esc(l.text)+'」</div></button>';}).join('');
+  const ps=ev.promises.map(id=>TODOS.find(t=>t.id===id)).filter(Boolean);
+  const mine=ps.filter(t=>t.kind==='mine'||t.kind==='self'),theirs=ps.filter(t=>t.kind==='theirs');
+  const promRow=t=>{
+    if(t.group==='sug')return '<div class="prom"><span class="conf '+(t.conf==='lo'?'lo':'hi')+'" style="margin-top:2px">建议</span><div class="pt">'+esc(t.title)+'<small>'+(t.conf==='lo'?'信心低・':'')+'还没确认</small></div><button class="smallbtn" data-sugadd="'+t.id+'">加入待办</button></div>';
+    return '<div class="prom'+(t.done?' done':'')+'"><button class="chk'+(t.done?' on':'')+'" data-chk="'+t.id+'">'+(t.done?ic('check',14):'')+'</button><div class="pt">'+esc(t.title)+'<small>'+esc(t.due||'')+'</small></div><button class="linkbtn" data-cite="'+t.src.scene+':'+t.src.line+'">原话</button></div>';
+  };
+  h+='<div class="sec-t">还没完成的承诺</div>';
+  h+='<div style="font-size:12px;color:var(--ink3);margin:2px 0 2px">你答应的</div>'+(mine.length?mine.map(promRow).join(''):'<div style="font-size:13px;color:var(--ink3);padding:6px 0">没有</div>');
+  h+='<div style="font-size:12px;color:var(--ink3);margin:10px 0 2px">对方／相关的人答应你的</div>'+(theirs.length?theirs.map(promRow).join(''):'<div style="font-size:13px;color:var(--ink3);padding:6px 0">没有</div>');
+  h+='<div class="sec-t">提过的关键数字与事实</div><div class="numgrid">'+ev.nums.map(n=>{const sc=SC[n.scene];return '<button class="num" data-cite="'+n.scene+':'+n.line+'"><span class="k">'+esc(n.k)+'</span><span class="v">'+esc(n.v)+'</span><span class="s">'+DAYNAME[sc.day]+' '+sc.transcript[n.line].t+'</span></button>';}).join('')+'</div>';
+  h+='<div class="sec-t">'+ic('spark',14)+'建议谈话重点</div><ol class="tp">'+ev.points.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>';
+  h+='</div><div class="bfoot"><button class="a" data-ask>问 Mac 更多</button><button class="b'+(S.recordE2?' on':'')+'" data-rec>'+(S.recordE2?'已设置录音提醒':'这场要录音')+'</button></div>';
+  el.innerHTML=h;
+}
+
+/* ================= init ================= */
+renderTabbar();renderTimeline();
+document.addEventListener('click',e=>{if(!e.target.closest('.band'))hideTip();});
+</script>
+</body>
+</html>
